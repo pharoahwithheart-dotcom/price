@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price Alerts</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mute:#6b7280;--line:#e5e7eb;--card:#f7f7f8;--ok:#16a34a;--bad:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0e10;--fg:#f4f4f5;--mute:#9ca3af;--line:#2a2a2e;--card:#18181b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}h1{font-size:20px;margin:8px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select,button{font:inherit;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+button{background:var(--fg);color:var(--bg);border:0;font-weight:700;cursor:pointer;margin-top:14px}
+button.sec{background:transparent;color:var(--fg);border:1px solid var(--line);margin-top:0;width:auto;padding:6px 10px;font-size:13px;font-weight:600}
+.row{display:flex;gap:8px}.row>*{flex:1}.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}.chk input{width:auto}
+.a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.a:first-child{border-top:0}.a b{font-size:15px}.a small{color:var(--mute);display:block}.off{opacity:.45}
+.acts{display:flex;gap:6px}#msg{font-size:13px;margin-top:8px;min-height:18px}.bad{color:var(--bad)}.good{color:var(--ok)}
+.live{font-size:12px;color:var(--mute)}
+#sug{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px;display:none}
+#sug div{display:flex;justify-content:space-between;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+#sug div:first-child{border-top:0}#sug small{color:var(--mute)}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cg label{margin:6px 0 2px}
+.mrow{margin-top:8px}.mrow b{font-size:13px}.mrow small{color:var(--mute);font-size:12px}.days{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.days input{width:auto}
+  .pvbox{margin-top:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}.pvbox svg{width:100%;height:auto;display:block;max-height:230px}.pvbox small{display:block;color:var(--mute);margin-top:4px;line-height:1.4}
+#cside{position:sticky;top:0;z-index:20}#cside .pvbox{box-shadow:0 6px 14px rgba(0,0,0,.14)}.pvread{font-size:11px;line-height:1.4;margin-top:4px}.pvread div{margin-top:2px}
+@media(max-width:959px){.pvbox svg{max-height:140px}.pvcap{display:none!important}#cform{margin-top:6px}}
+@media(min-width:960px){main{max-width:1020px}#cust{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}#cform{grid-column:1;grid-row:1;min-width:0}#cside{grid-column:2;grid-row:1;top:12px}.pvbox svg{max-height:270px}}
+details.more{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}details.more summary{cursor:pointer;font-size:14px;font-weight:600}.sumbox{background:var(--bg);border:1px dashed var(--mute);border-radius:10px;padding:10px;margin-top:12px;font-size:14px}
+#cust{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+#otkmodal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#otkbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:420px;width:100%}
+#otkbox h2{font-size:17px;margin:0 0 6px}#otkbox p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}.t th{text-align:left;color:var(--mute);font-weight:600;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+.t td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}.tag{font-weight:700;font-size:12px;padding:1px 6px;border-radius:6px;border:1px solid currentColor}
+.sv text{font-size:9px;fill:var(--mute)}.tr{border-top:1px solid var(--line);padding:10px 0;font-size:13px}.pf.on,.pw.on{background:var(--fg);color:var(--bg)}.mute{color:var(--mute)}
+</style></head><body><main>
+<h1>Price Alerts</h1><div style="font-size:11px;color:var(--muted,#888)">build 2026-12-16: every-candle option, wick ratios, fast judging, password fix</div>
+<div class="mute" style="margin:-6px 0 10px;font-size:13px"><a href="/deriv" style="color:inherit">Deriv demo bot &rarr;</a></div>
+<div class="card">
+  <label>Market pair (tap the box to browse, or type to search)</label><input id="sym" placeholder="BTCUSDT, EURUSD, OLYMP:EURUSD, ALLFOREX or ALLOLYMP" autocapitalize="characters" autocomplete="off">
+  <div id="sug"></div><div class="live" id="live"></div>
+  <label>Alert me when</label>
+  <select id="kind">
+    <option value="above">price goes above</option>
+    <option value="below">price drops below</option>
+    <option value="move">price moves by % (up or down)</option>
+    <option value="candle">a candle forms that looks like money entering</option>
+  </select>
+  <div id="cbox" style="display:none">
+    <label>Candle signal</label><select id="pat"></select>
+    <label>Candle size (timeframe)</label>
+    <select id="tf"><option value="5s">5 seconds</option><option value="10s">10 seconds</option><option value="15s">15 seconds</option><option value="30s">30 seconds</option><option value="5m">5 minutes</option><option value="10m">10 minutes</option><option value="15m" selected>15 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option><option value="1m">1 minute</option><option value="2m">2 minutes</option><option value="150s">2 minutes 30 seconds (Olymp only)</option><option value="450s">7 minutes 30 seconds (Olymp only)</option><option value="3m">3 minutes</option><option value="4m">4 minutes</option><option value="20m">20 minutes</option><option value="30m">30 minutes</option><option value="2h">2 hours</option></select>
+    <div class="live" id="tfnote" style="display:none"></div>
+    <div class="live" id="splitbox"><b>3-part timeframe (optional)</b>: the time you pick is the TOTAL and each candle is a third of it (signal, confirmation, entry). 15 min = three 5-minute candles, 30 min = three 10-minute candles, 1 hour = three 20-minute candles.</div><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:14px"><input type="checkbox" id="split" style="width:auto;margin-top:3px"><span><b>3-part timeframe</b> (signal, confirmation, entry). <b>Untick it to watch EVERY candle</b> of the candle size you pick: each candle that closes and matches your description fires the alert.</span></label>
+    <div id="splitopt" style="display:none"><label>Total span (3 candles)</label>
+      <select id="span"><option value="15s">15 sec = 3 x 5s (Olymp only)</option><option value="30s">30 sec = 3 x 10s (Olymp only)</option><option value="45s">45 sec = 3 x 15s (Olymp only)</option><option value="90s">90 sec = 3 x 30s (Olymp only)</option><option value="3m">3 min = 3 x 1m</option><option value="6m">6 min = 3 x 2m</option><option value="9m">9 min = 3 x 3m</option><option value="12m">12 min = 3 x 4m</option><option value="15m" selected>15 min = 3 x 5m</option><option value="30m">30 min = 3 x 10m</option><option value="45m">45 min = 3 x 15m</option><option value="1h">1 hour = 3 x 20m</option><option value="90m">90 min = 3 x 30m</option><option value="3h">3 hours = 3 x 1h</option><option value="6h">6 hours = 3 x 2h</option><option value="12h">12 hours = 3 x 4h</option><option value="3d">3 days = 3 x 1d</option></select>
+      <select id="spos" style="display:none"><option value="1" selected>first third</option></select></div>
+  <div id="cust" style="display:none">
+    <div id="cside"><div id="cprev" class="pvbox"></div></div>
+    <div id="cform">
+    <div class="live"><b>Build your own signal.</b> Pick only what you care about and leave the rest on "any". Only the things you pick have to be true, so nothing here is compulsory.</div>
+    <label>Quick start: tap one and the form is filled in for you</label>
+    <div id="presets" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <label>How many candles in a row?</label>
+    <select id="cnum"><option value="1">Just the candle that closes (1)</option><option value="2">2 candles in a row</option><option value="3">3 candles in a row</option><option value="4">4 candles in a row</option><option value="5">5 candles in a row</option></select>
+    <div id="steps"></div>
+    <details class="more"><summary>Only at certain times (optional)</summary>
+      <label>Only from hour to hour (0-23, 24-hour clock, UTC)</label><div class="live">Example: 8 to 17 allows candles that open from 08:00 to 17:59 UTC. London is UTC in winter; in summer UTC is one hour behind your clock. Fill in one side only if you like.</div><div class="cg">
+        <div><input id="chf" type="number" min="0" max="23" placeholder="from, e.g. 8"></div>
+        <div><input id="cht" type="number" min="0" max="23" placeholder="to, e.g. 17"></div>
+      </div>
+      <label>Only on these days (UTC days; none ticked = every day)</label>
+      <div class="days"><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="0">Mon</label><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="1">Tue</label><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="2">Wed</label><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="3">Thu</label><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="4">Fri</label><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="5">Sat</label><label class="chk" style="margin:0"><input type="checkbox" class="cday" value="6">Sun</label></div>
+      <label>Only candles that open on a set minute rhythm (advanced)</label><div class="live">Example: 15 allows only candles opening at :00, :15, :30 and :45. 60 allows only the top of each hour. Blank = any candle. For 2 or 3 candles in a row it is the FIRST candle of the pattern that must open on this rhythm.</div><input id="cwin" type="number" placeholder="e.g. 15 or 30 or 60">
+    </details>
+    <label>Name it (optional)</label><input id="cname" maxlength="40" placeholder="e.g. Bounce after a drop">
+    <div id="csum" class="sumbox"></div>
+    </div>
+  </div>
+    <div class="live">Checked each time a candle CLOSES. No pattern is a guarantee, so treat it as a prompt to look at the chart.</div>
+  </div>
+  <div class="row" id="prow">
+    <div><label id="tl">Price</label><input id="target" type="number" step="any" inputmode="decimal"></div>
+    <div id="wbox" style="display:none"><label>Within (minutes)</label><input id="win" type="number" value="60" inputmode="numeric"></div>
+  </div>
+  <label>Name this alert (optional)</label><input id="aname" maxlength="60" placeholder="e.g. Hammer after the drop"><div class="live" style="margin:2px 0 8px">If you name it, the name is the first line of the notification, in bold, above all the other details.</div>
+  <label>Note (optional)</label><input id="note" maxlength="120">
+  <div class="chk" id="atbox" style="display:none"><input type="checkbox" id="auto"><span><b>Auto-trade</b> each signal on my Olymp Trade DEMO account (needs the switch in the Auto-trade card turned on)</span></div>
+  <div class="chk" id="atbox2" style="display:none"><input type="checkbox" id="autoc"><span>Wait for a <b>confirmation candle</b> after the signal, then trade the whole next candle</span></div>
+  <div class="chk"><input type="checkbox" id="rep"><span>Keep alerting instead of once (candle alerts: every matching candle)</span></div>
+  <div id="repbox" style="display:none"><label>Price alerts: wait this many minutes between repeats (optional, blank = alert on every price check)</label><input id="repmin" type="number" min="0" step="1" inputmode="numeric" placeholder="blank = no wait"></div>
+  <details id="aibox" class="more" style="margin:10px 0"><summary>Describe it in words (let an AI fill the boxes)</summary>
+    <div class="live" style="margin:6px 0">Write what the candles look like, the way you would tell a friend. The boxes above are filled in for you, and you check them in the drawing before adding the alert. Nothing is saved until you press "Add alert".</div>
+    <textarea id="aiwords" rows="4" placeholder="Example: a 10 minute red candle with a 0.5 opening wick, then its last 5 minute candle has a 0.2 closing wick" style="width:100%;font-size:14px"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="sec" type="button" id="aigo">Fill the form from my words</button><button class="sec" type="button" id="aicopy">Copy a message for any AI chat</button></div>
+    <div class="live" id="aimsg" style="margin-top:6px"></div>
+    <div class="live" style="margin:6px 0"><b>No built-in AI on this server?</b> Press "Copy a message for any AI chat", paste it into Claude, ChatGPT or any AI chat, then paste the answer it gives you here and press "Load the answer".</div>
+    <textarea id="aianswer" rows="3" placeholder="Paste the AI's answer here (the block that starts with {)" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+    <button class="sec" type="button" id="aiload" style="margin-top:6px">Load the answer</button>
+  </details>
+  <details id="cpbox" class="more" style="margin:10px 0"><summary>Copy, paste or invert a description</summary>
+    <div class="live" style="margin:6px 0">Press <b>Copy</b> on any saved alert (in the list below), then paste the code here and press <b>Load</b>. <b>Invert</b> flips the description to its opposite: green becomes red, the upper wick becomes the lower wick, "closes below" becomes "closes above", an up-trend becomes a down-trend, a hammer becomes a shooting star.</div>
+    <textarea id="pastecode" rows="3" placeholder="Paste a copied alert here (it starts with ALERT1:)" style="width:100%;font-family:monospace;font-size:12px"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="sec" type="button" id="pload">Load into the form</button><button class="sec" type="button" id="ploadinv">Load inverted</button><button class="sec" type="button" id="invnow">Invert what is in the form now</button><button class="sec" type="button" id="copyform">Copy what is in the form</button></div>
+  </details>
+  <button id="add">Add alert</button> <button id="canceledit" class="sec" type="button" style="display:none">Cancel edit</button><div id="editnote" class="live" style="display:none">You are editing a saved alert. "Save changes" replaces its settings and switches it on.</div><div id="msg"></div>
+</div>
+<div class="card"><details id="livebox"><summary><b>Live chart: a candle and its half (for example 5 minutes and 2 min 30 sec)</b></summary>
+  <div class="live" style="margin:6px 0">Olymp Trade has no 2 min 30 sec chart, so this one is built from its 5-second candles, the same way the alerts see them. The big candle sits on top and its half underneath, on the same time line. The dashed candle is still forming. It updates by itself every few seconds while this box is open.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="lvsym" list="lvlist" placeholder="Type a pair, like EURUSD or EURJPY_OTC" style="flex:1;min-width:160px" autocapitalize="characters" autocomplete="off"><datalist id="lvlist"></datalist><select id="lvbig"><option value="5m">5m and 2m30s</option><option value="15m">15m and 7m30s</option><option value="10m">10m and 5m</option><option value="2m">2m and 1m</option><option value="1m">1m and 30s</option></select><button class="sec" type="button" id="lvgo">Show</button></div>
+  <div class="live" id="lvmsg" style="margin-top:6px"></div><div id="lvchart" style="margin-top:6px"></div>
+</details></div>
+<div class="card"><b>Your alerts</b><div id="list"></div></div>
+<div class="card"><b>Olymp Trade access token</b>
+  <div class="live" id="otkstat" style="margin-top:4px"></div>
+  <label>Paste a new token (or the whole Cookie line, the access_token is picked out for you)</label>
+  <input id="otkin" type="password" autocomplete="off" placeholder="access_token value">
+  <button id="otksave">Save token</button><div class="live" id="otkmsg"></div>
+  <p class="live">Use a separate Olymp Trade account with demo money only. The token is stored on your server, never shown again on this page. You get a phone notification once when it expires.</p>
+</div>
+<div class="card"><b>OTC pairs to watch (Olymp Trade)</b>
+  <label>Type the asset exactly as Olymp Trade names it, e.g. EURUSD_OTC. To add many at once, paste them all: separate them with commas or new lines (a name may contain spaces).</label>
+  <div style="display:flex;gap:8px;align-items:flex-start"><textarea id="otcname" rows="3" placeholder="EURUSD_OTC, GBPUSD_OTC, EURJPY_OTC" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)"></textarea><button id="otcadd" style="width:auto">Add</button></div>
+  <div style="margin-top:8px"><button class="sec" id="otcfill" type="button" style="width:auto">Fill in the 28 main forex pairs (as _OTC)</button></div>
+  <div class="live" id="otcmsg"></div><div id="otclist"></div>
+  <p class="live">Each pair is test-read from Olymp Trade when you add it. Then pick it in the pair box above (it shows as OLYMP:name), or choose ALLOLYMP to watch them all.</p>
+</div>
+<div class="card"><b>Data check: Olymp Trade vs OANDA</b>
+<div class="live">Every 5 minutes the app saves the same candle from both feeds and notes which signals each would have fired. Needs both tokens.</div>
+<button class="sec" id="cmp" style="margin-top:10px">Show the last 24 hours</button><div id="cmpout" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div></div>
+<div class="card"><b>Results: which setups worked and which didn't</b>
+<div class="live">Every time a candle alert fires on an Olymp Trade asset a pretend trade is saved (no money) and its result is read a few minutes later. Updates by itself.</div>
+<div class="row" style="margin-top:10px"><button class="sec pw" data-h="24">24 hours</button><button class="sec pw" data-h="168">7 days</button><button class="sec pw" data-h="720">30 days</button></div>
+<div id="pres" style="margin-top:10px">Loading...</div></div>
+<div class="card"><b>Auto-trade (Olymp Trade DEMO account only)</b>
+<div class="live">Tick "Auto-trade" on a candle alert for an Olymp Trade asset. When it fires and the switch below is ON, one demo trade is sent in the signal's direction. It can only ever send demo trades. Each trade's result is read back about a minute after it ends (an estimate from 1-minute candles; your Olymp demo history is the truth) and compared with the pretend trades in the Results card.</div>
+<div class="row" style="margin-top:10px"><div><label>Demo account ID</label><input id="at_account_id" inputmode="numeric"></div><div><label>Stake</label><input id="at_amount" inputmode="numeric"></div><div><label>Expiry (seconds)</label><input id="at_duration" inputmode="numeric"></div></div>
+<div class="row"><div><label>Max trades / hour</label><input id="at_max_hour" inputmode="numeric"></div><div><label>Max trades / day</label><input id="at_max_day" inputmode="numeric"></div><div><label>Skip if late (s)</label><input id="at_max_late" inputmode="numeric"></div></div>
+<div class="row"><div><label>Stake type</label><select id="at_stake_mode"><option value="0">Fixed amount</option><option value="1">% of balance</option></select></div><div class="pctf"><label>Stake % of balance</label><input id="at_stake_pct" inputmode="decimal" placeholder="e.g. 2"></div></div>
+<div class="row pctf"><div><label>Balance (same units as Stake)</label><input id="at_balance" inputmode="numeric"></div><div><label>Min stake (0 = none)</label><input id="at_stake_min" inputmode="numeric"></div><div><label>Max stake (0 = none)</label><input id="at_stake_max" inputmode="numeric"></div></div>
+<div class="live pctf">Enter your demo balance once, in the SAME units as the Stake (if a stake of 1500 shows as 15.00 on the screen, a balance of 10,000.00 is 1000000 here). The app keeps it up to date from the estimated results of the trades it sends, so re-enter it now and then to correct drift. The % is limited to 0.1 to 25.</div>
+<div class="live" id="stakenow" style="color:var(--fg)"></div>
+<div class="row"><div><label>Finish before candle close (s)</label><input id="at_margin" inputmode="numeric"></div></div>
+<div class="row"><div><label>Stop after N losses in a row (0 = never)</label><input id="at_max_streak" inputmode="numeric"></div><div><label>Stop after N losses in 24 h (0 = never)</label><input id="at_max_day_losses" inputmode="numeric"></div></div>
+<div class="live">Auto-trade switches itself OFF at either limit and tells your phone. Results come from Olymp's 1-minute candles (an estimate), so it reacts about a minute after the last trade ends. Switching it on again starts a fresh streak.</div>
+<button class="sec" id="atsave" style="margin-top:10px;width:100%;padding:11px">Save settings</button>
+<div class="row" style="margin-top:10px"><button class="sec" id="atsw" style="margin:0;width:100%;padding:11px">Loading...</button><button class="sec" id="atrf" style="margin:0;width:100%;padding:11px">Refresh</button></div>
+<div id="atout" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div></div>
+<div class="card"><b>Adaptive direction (confirmation cases)</b>
+<div class="live">Each case keeps score of its default direction on its last confirmed trades. When we are 95% sure the default direction wins less than half, that case trades the other way, and it switches back when the default recovers. Case 1: same as the signal. Case 2: opposite. Case 3: opposite.</div>
+<div class="row" style="margin-top:10px"><button class="sec" id="adsw" style="margin:0;width:100%;padding:11px">Loading...</button></div>
+<div class="row" style="margin-top:8px"><select id="adfam" class="psel"><option>case 1</option><option>case 2</option><option>case 3</option><option>all confirmed trades</option><option>everything</option></select></div>
+<div class="row" style="margin-top:8px"><button class="sec" id="adf" style="margin:0;width:100%;padding:11px">Find what decides the direction (deep analysis)</button></div>
+<div id="adfout" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div>
+<div id="adout" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div></div>
+<div class="card"><b>Playbook (learns which setups keep working)</b>
+<div class="live"><b>The alert candle feeds it, but it never changes the alert:</b> it only changes what is done at the confirmation candle and the entry (direction, or no trade). From your finished confirmed trades it looks for setups (one characteristic, or two together) that win clearly more than half the time, on older AND newer trades, and in every part of the history. A new rule first goes on PROBATION: it is tracked on its next 20 matches and only goes LIVE (used for trades and signals) if it keeps winning. Each live rule is checked against its latest trades; when it stops working it is retired, and a new pattern that passes the same tests is learned automatically. Pretend trades keep being recorded either way, so it keeps learning.</div>
+<div class="row" style="margin-top:10px"><div><label>What it does with the bot</label><select id="pbmode" class="psel"><option value="off">Off: only learn and show</option><option value="direction">Direction: a matching rule decides the direction</option><option value="only">Only trade setups a rule matches</option></select></div>
+<div><label>How strict</label><select id="pblevel" class="psel"><option value="strict">Strict (fewest false rules)</option><option value="balanced">Balanced</option><option value="relaxed">Relaxed (many false rules)</option></select></div><div><label>How fast to judge</label><select id="pbspeed" class="psel"><option value="careful">Careful (old fixed test: 20 matches, lets ~half of no-edge rules through)</option><option value="fast">Fast (default: ~28 matches on average, ~9% no-edge rules get through)</option><option value="fastest">Fastest (~16 matches on average, ~13% no-edge rules get through, misses more real ones)</option></select></div></div>
+<div class="chk" style="margin-top:8px"><input type="checkbox" id="pbsig"><span><b>Entry signals to my phone</b>: "GET READY" as soon as a setup that an active rule could still match forms (with the exact entry time), a 30-second reminder, then "ENTER asset UP/DOWN now, expiry at HH:MM" if the confirmation candle qualifies. Works even with auto-trade OFF.</span></div>
+<div class="row" style="margin-top:8px"><button class="sec" id="pbnow" style="margin:0;width:100%;padding:11px">Learn now</button><button class="sec" id="pbreplay" style="margin:0;width:100%;padding:11px">Test it on my history</button></div>
+<div id="pbout" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div>
+<div id="pbrep" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div></div>
+<div class="card"><b>Forex playbook (pattern check on real forex pairs)</b>
+<div class="live">Every forex candle alert (one pair, or "all forex pairs") also waits for its confirmation candle, saves a pretend trade, and lets the playbook learn which forex setups keep working, with the same probation, retirement and GET READY / ENTER messages as the Olymp playbook. It only reads prices and never sends an order: when a live rule matches, you place the trade yourself (BUY = up, SELL = down, exit when the message says). Spreads make forex harder than it looks, so keep the sizes small.</div>
+<div class="chk" style="margin-top:8px"><input type="checkbox" id="fxon"><span><b>Forex pattern check</b> on</span></div>
+<div class="row" style="margin-top:8px"><button class="sec" id="fxnow" style="margin:0;width:100%;padding:11px">Learn now</button><button class="sec" id="fxreplay" style="margin:0;width:100%;padding:11px">Test it on my forex history</button></div>
+<div id="fxout" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div>
+<div id="fxrep" class="live" style="white-space:pre-wrap;margin-top:8px;color:var(--fg)"></div></div>
+<div class="card"><button class="sec" id="test" style="width:100%">Send a test notification to my phone</button>
+<div class="live" id="stat" style="margin-top:8px"></div></div>
+</main>
+<div id="otkmodal"><div id="otkbox">
+  <h2>Olymp Trade token expired</h2>
+  <p>Olymp alerts are paused until you paste a new access token. You can do it later from the "Olymp Trade access token" box on this page.</p>
+  <input id="otkin2" type="password" autocomplete="off" placeholder="access_token value">
+  <div class="row" style="margin-top:12px"><button class="sec" id="otkno" style="margin:0;width:100%;padding:11px">Not now</button><button id="otksave2" style="margin:0">Save token</button></div>
+  <div class="live" id="otkmsg2" style="margin-top:8px"></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let tok=localStorage.getItem('tok')||'';
+let askP=null;
+function askPw(bad){if(!askP){askP=Promise.resolve().then(()=>(prompt('Password'+(bad?' (the last one was not accepted)':''))||'').trim()).finally(()=>{askP=null})}return askP}
+async function api(path,opt={}){
+  const sent=tok;
+  const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json','X-Token':sent}});
+  if(r.status===401){
+    if(tok!==sent)return api(path,opt); // another request already got a new password: use it, do not ask again
+    const v=await askPw(!!sent);tok=v;try{localStorage.setItem('tok',v)}catch(e){}
+    if(!v)throw new Error('A password is needed');
+    return api(path,opt)}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){let d=j.detail;
+    if(Array.isArray(d))d=d.map(e=>{const f=(e.loc||[]).slice(-1)[0];const n={symbol:'Market pair',target:'Price',window_min:'Minutes',kind:'Alert type',pattern:'Candle signal',timeframe:'Candle size'}[f]||f;return (n?n+': ':'')+e.msg}).join('; ');
+    else if(d&&typeof d==='object')d=JSON.stringify(d);
+    throw new Error(d||r.statusText)}
+  return j}
+function say(t,c){$('msg').textContent=t;$('msg').className=c||''}
+$('kind').onchange=()=>{const k=$('kind').value,m=k==='move',c=k==='candle';$('wbox').style.display=m?'':'none';
+  $('prow').style.display=c?'none':'';$('cbox').style.display=c?'':'none';$('tl').textContent=m?'Move (%)':'Price'};
+(async()=>{try{const p=await fetch('/api/patterns').then(r=>r.json());$('pat').innerHTML=Object.entries(p).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('pat').onchange()}catch(e){}})();
+// [key, name, scale, what MIN means (with a value to type), what MAX means (with a value to type)]
+const MET=[
+['body_pct','Body size (% of the candle\'s own height)','0 to 100. 100 = all body, no wicks. 50 = body is half the candle. Measured against this candle only, not against other candles (use "Body vs recent average" for that).','the body takes up at least this %. Type 60 for a candle that is mostly body, with small wicks.','the body takes up at most this %. Type 20 for a body that is small next to its wicks (it can still be a normal-sized candle).'],
+['wup_pct','Top wick (% of the candle\'s own height)','Same 100% as the body: body + top wick + bottom wick = 100. 0 = no top wick. 30 = the top wick is 30% of the whole candle.','the top wick takes up at least this %. Type 30 for a clear top wick.','the top wick takes up at most this %. Type 5 for almost no top wick.'],
+['wlo_pct','Bottom wick (% of the candle\'s own height)','Same 100% as the body. 0 = no bottom wick. 30 = the bottom wick is 30% of the whole candle.','the bottom wick takes up at least this %. Type 30 for a clear bottom wick.','the bottom wick takes up at most this %. Type 5 for almost no bottom wick.'],
+['wopen_pct','Wick on the opening side (% of the candle\'s own height)','The bottom wick on a green candle, the top wick on a red one. Same 100% as the body.','that wick takes up at least this %. Type 30 for a clear one.','that wick takes up at most this %. Type 5 for almost none.'],
+['wclose_pct','Wick on the closing side (% of the candle\'s own height)','The top wick on a green candle, the bottom wick on a red one. Same 100% as the body.','that wick takes up at least this %. Type 30 for price pushed back before the close.','that wick takes up at most this %. Type 5 when price closed near its extreme.'],
+['body_x','Body vs recent average (times)','1 = same as the recent average body. 2 = double. 0.5 = half.','the body is at least this many times the average. Type 1.5 for bigger than usual, 2.5 for much bigger.','the body is at most this many times the average. Type 0.7 for smaller than usual.'],
+['range_x','Whole candle height vs average (times)','Height from the lowest point to the highest point. 1 = same as the average.','the candle is at least this many times the average height. Type 1.5 for a wide candle.','the candle is at most this many times the average height. Type 0.7 for a narrow candle.'],
+['close_pos','Where it closes (0 to 100)','0 = closes at the very bottom of the candle. 100 = at the very top.','it closes at least this far up the candle. Type 80 to close near the top.','it closes at most this far up the candle. Type 20 to close near the bottom.'],
+['wup','Top wick (times the body, alternative to the % box)','0 = no top wick. 1 = as long as the body. 2 = twice as long.','the top wick is at least this long. Type 2 for a long top wick.','the top wick is at most this long. Type 0.3 for a short top wick (almost none).'],
+['wlo','Bottom wick (times the body, alternative to the % box)','0 = no bottom wick. 1 = as long as the body. 2 = twice as long.','the bottom wick is at least this long. Type 2 for a long bottom wick.','the bottom wick is at most this long. Type 0.3 for a short bottom wick (almost none).'],
+['wopen','Wick on the opening side (times the body)','The bottom wick on a green candle, the top wick on a red one. 0 = none, 1 = as long as the body.','that wick is at least this long. Type 2 for a long one.','that wick is at most this long. Type 0.3 for a short one.'],
+['wclose','Wick on the closing side (times the body)','The top wick on a green candle, the bottom wick on a red one. 0 = none, 1 = as long as the body.','that wick is at least this long. Type 2 when price was pushed back before the close.','that wick is at most this long. Type 0.3 when price closed near its extreme.'],
+['wc_wo','Closing wick vs opening wick (times)','Closing wick divided by opening wick. 1 = equal. 2 = closing wick twice as long. 0.5 = half as long. Green or red candles only.','the closing wick is at least this many times the opening wick. Type 2 for a clearly longer closing wick.','the closing wick is at most this many times the opening wick. Type 0.5 for a clean close.'],
+['wc_bwo','Closing wick vs body + opening wick (times)','Closing wick divided by the body and opening wick added together. 1 = as long as both. Green or red candles only.','the closing wick is at least this many times that total. Type 1 for a long rejection at the close.','the closing wick is at most this many times that total. Type 0.3 for a clean strong close.'],
+['vol_x','Volume vs average (times)','1 = normal volume. 2 = double. Crypto only, forex has no real volume.','volume is at least this many times the average. Type 2 for a volume surge.','volume is at most this many times the average. Type 0.5 for a quiet candle.'],
+['move_pct','Move from open to close (% of the open price)','Direction ignored (use Colour for up or down). 0.1 = a 0.1% move. What counts as big depends on the market and candle size, so check with Replay.','it moved at least this %. Type 0.2 for at least a 0.2% move.','it moved at most this %. Type 0.05 for a very small move.'],
+['body_prev_x','Body vs previous candle (times)','1 = same size as the previous body. 2 = twice as big.','the body is at least this many times the previous body. Type 2 for twice as big.','the body is at most this many times the previous body. Type 0.5 for half the size or less.'],
+['range_prev_x','Height vs previous candle (times)','1 = same height as the previous candle. 2 = twice as tall.','the candle is at least this many times as tall as the previous one. Type 2 for twice as tall.','the candle is at most this many times as tall as the previous one. Type 0.5 for half as tall or less.'],
+['vol_prev_x','Volume vs previous candle (times)','1 = same volume as the previous candle. Crypto only.','volume is at least this many times the previous candle. Type 2 for double.','volume is at most this many times the previous candle. Type 0.5 for half or less.']];
+const FLAGL=[['breaks_prev_high',"closes above the last candle's highest point"],['breaks_prev_low',"closes below the last candle's lowest point"],['higher_high',"reaches higher than the last candle did"],['lower_low',"reaches lower than the last candle did"],['higher_close',"closes higher than the last candle closed"],['lower_close',"closes lower than the last candle closed"],['engulfs_prev',"its body covers the last candle's whole body (engulfing)"],['inside_prev',"stays completely inside the last candle's range"],
+['gap_up',"gaps up: opens above the last candle's highest point (rare in 24-hour markets)"],['gap_down',"gaps down: opens below the last candle's lowest point (rare in 24-hour markets)"],['opens_above_close',"opens above where the last candle closed"],['opens_below_close',"opens below where the last candle closed"],
+['opens_in_body',"opens inside the last candle's body"],['closes_in_body',"closes inside the last candle's body"],
+['close_above_green',"the last candle is GREEN and this one closes above its highest point (if the last candle is not green, no alert)"],['close_below_red',"the last candle is RED and this one closes below its lowest point (if the last candle is not red, no alert)"]];
+function stepHTML0(i){return `<div class="stepbox" id="step${i}" style="border-top:1px solid var(--line);margin-top:12px;padding-top:4px"><b class="stitle"></b>
+  <div class="cg">
+    <div class="msz"><label>Candle size</label><select id="cmult${i}"></select><input id="cmulto${i}" type="number" min="1" step="1" placeholder="size in minutes, e.g. 35" style="display:none;margin-top:4px"></div>
+    <div><label>Colour</label><select id="ccolor${i}"><option value="">any</option><option value="green">green (price went UP)</option><option value="red">red (price went DOWN)</option></select></div>
+    <div><label>Candle type (its own shape)</label><select id="cshape${i}"><option value="">any</option><option value="long_body">mostly body, small wicks (body 70%+ of the candle)</option><option value="doji">tiny body next to its wicks (doji, body 10% or less)</option><option value="marubozu">almost no wicks (marubozu, body 90%+)</option><option value="hammer_shape">long bottom wick (hammer, 2x the body or more)</option><option value="star_shape">long top wick (shooting star, 2x the body or more)</option><option value="spinning_top">small body, wicks both sides (spinning top)</option></select></div>
+    <div><label>Body size vs normal</label><select id="csize${i}"><option value="">any</option><option value="small">smaller than usual</option><option value="big">bigger than usual</option><option value="huge">much bigger than usual</option></select></div>
+    <div><label>Compared with the last candle</label><select id="cmove${i}"><option value="">any</option><option value="breaks_prev_high">closes above its top</option><option value="breaks_prev_low">closes below its bottom</option><option value="close_above_green">last candle GREEN, and this closes above it</option><option value="close_below_red">last candle RED, and this closes below it</option><option value="engulfs_prev">swallows it whole (engulfing)</option><option value="inside_prev">stays inside it</option><option value="gap_up">jumps up (gap)</option><option value="gap_down">jumps down (gap)</option></select></div>
+    <div><label>What came before</label><select id="ctrend${i}"><option value="">any</option><option value="down">price had been going down</option><option value="up">price had been going up</option></select></div>
+    <div id="ctnw${i}" style="display:none"><label>...over how many candles (2 to 18, usually 5)</label><input id="ctn${i}" type="number" value="5" min="2" max="18"></div>
+  </div>
+  <details class="more"><summary>More options (optional, for experts)</summary>
+  <div class="cg">
+    <div class="live" style="grid-column:1/3">Examples: Breakout with N = 5 means the candle closes above everything the last 5 candles reached. Average above with N = 10 means price is above its 10-candle average, a sign of an up-trend.</div>
+    <div><label>Previous candle colour</label><select id="cprev${i}"><option value="">any</option><option value="green">green</option><option value="red">red</option></select></div>
+    <div></div>
+    <div><label>Breakout</label><select id="cbrk${i}"><option value="">none</option><option value="high">closes above the highest point of the last N candles (breakout up)</option><option value="low">closes below the lowest point of the last N candles (breakout down)</option></select></div>
+    <div><label>...N = how many candles (2 to 18, e.g. 5)</label><input id="cbn${i}" type="number" value="5" min="2" max="18"></div>
+    <div><label>Average (SMA of closes)</label><select id="cma${i}"><option value="">none</option><option value="above">closes above the average price</option><option value="below">closes below the average price</option></select></div>
+    <div><label>...average of how many candles (2 to 20, e.g. 10)</label><input id="cman${i}" type="number" value="10" min="2" max="20"></div>
+  </div>
+  <div class="live" style="margin-top:8px"><b>How to use these numbers.</b> Blank = ignored. <b>MIN</b> = the value must be <b>at least</b> this. <b>MAX</b> = the value must be <b>at most</b> this. Fill min only, max only, or both for a range (min 30 and max 60 = between 30 and 60). Min cannot be bigger than max. Start with ONE number, add the alert, tap <b>Replay</b> to see how many times it would have fired, then tighten it (too many) or loosen it (none). Change one number at a time.</div>
+  <label>Exact size and wick numbers (each has a MIN and a MAX; leave blank for no limit)</label>
+  ${MET.map(([k,n,u,mn,mx])=>`<div class="mrow"><b>${n}</b><div class="live">${u}</div><div class="live"><b>MIN</b>: ${mn}<br><b>MAX</b>: ${mx}</div><div class="row"><input id="m_${k}_min${i}" type="number" step="any" placeholder="min"><input id="m_${k}_max${i}" type="number" step="any" placeholder="max"></div></div>`).join('')}
+  <label>Compared with the candle just before it (tick any that must be true)</label>
+  <div class="live">"The last candle" means the one right before it. The most common ones are also in the "Compared with the last candle" list at the top.</div>
+  <div class="days" style="flex-direction:column;gap:6px">${FLAGL.map(([k,n])=>`<label class="chk" style="margin:0"><input type="checkbox" id="${k}${i}"><span>${n}</span></label>`).join('')}</div>
+  </details></div>`}
+var ALL=[...Array(15).keys()];
+function stepHTML(i){let h=stepHTML0(i);if(i>=5)return h;
+  const blk=(w,pre,nm)=>`<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><label class="chk" style="margin:0"><input type="checkbox" id="${pre}${i}" onchange="innerShow();syncTf()"> Also describe the <b>${nm}</b> lower time frame candle inside this candle (optional)</label><div id="${w}${i}" style="display:none">${stepHTML0(w==='inwf'?5+i:10+i)}</div></div>`;
+  return h.replace(/<\/div>$/,blk('inwf','cinf','FIRST')+blk('inwl','cinl','LAST')+'</div>')}
+$('steps').innerHTML=[0,1,2,3,4].map(stepHTML).join('');
+function innerShow(){for(let i=0;i<5;i++){$('inwf'+i).style.display=$('cinf'+i).checked?'':'none';$('inwl'+i).style.display=$('cinl'+i).checked?'':'none'}}
+function actIds(){const n=+$('cnum').value,a=[];for(let i=0;i<n;i++){a.push(i);if($('cinf'+i).checked)a.push(5+i);if($('cinl'+i).checked)a.push(10+i)}return a}
+function cName(i){return i<5?'Candle '+(i+1):i<10?'The first lower time frame candle inside candle '+(i-4):'The last lower time frame candle inside candle '+(i-9)}
+var TFSEC={s:1,m:60,h:3600,d:86400};
+function tfSec(){const m=/^(\d+)([smhd])$/.exec($('tf').value||'');return m?+m[1]*TFSEC[m[2]]:0}
+function szTxt(sec){return sec>60&&sec<3600&&sec%60!==0?Math.floor(sec/60)+' min '+sec%60+' sec':sec%86400===0?sec/86400+' day'+(sec/86400>1?'s':''):sec%3600===0?sec/3600+' hour'+(sec/3600>1?'s':''):sec%60===0?sec/60+(sec===60?' minute':' minutes'):sec+' seconds'}
+var szTouched=[0,0,0,0,0];
+function tfOf(v){const m=/^(\d+)([smhd])$/.exec(v||'');return m?+m[1]*TFSEC[m[2]]:0}
+function szList(){return [...$('tf').options].map(o=>tfOf(o.value)).filter(Boolean).sort((a,b)=>a-b).filter((x,k,a)=>a.indexOf(x)===k)}
+function szOpt(i,sec){const e=$('cmult'+i);if(![...e.options].some(o=>o.value===String(sec))){const o=document.createElement('option');o.value=String(sec);o.textContent=szTxt(sec);e.insertBefore(o,e.querySelector('option[value=other]'))}}
+function multFill(){const b=tfSec(),L=szList();ALL.forEach(i=>{const e=$('cmult'+i),keep=szTouched[i]&&e.value?e.value:String(b);
+  e.innerHTML=L.map(x=>`<option value="${x}">${szTxt(x)}${x===b?' (same as the alert)':''}</option>`).join('')+'<option value="other">another size (type minutes)...</option>';
+  if(keep!=='other')szOpt(i,keep);e.value=keep})}
+function szSec(i){const e=$('cmult'+i),o=$('cmulto'+i);o.style.display=e.value==='other'?'':'none';return e.value==='other'?Math.round((+o.value||0)*60)||tfSec():+e.value}
+var tfWas=null;
+function tfNote(ch){const b=tfSec(),big=[...new Set(actIds().map(szSec).filter(x=>x>b))].sort((a,c)=>a-c),e=$('tfnote');
+  if(!big.length||$('pat').value!=='custom'){e.style.display='none';return}
+  e.style.display='';e.innerHTML=(ch?`<b>The candle size above was changed to ${szTxt(b)} automatically</b> (it was ${szTxt(ch)}), because the smallest candle you described is ${szTxt(b)}. `:`Candle size above = ${szTxt(b)}, the smallest candle you described. `)+`The alert is checked on every ${szShort(b)} candle, but your bigger candle${big.length>1?'s':''} (${big.map(szShort).join(', ')}) must be real chart ${big.length>1?'candles':'candle'}, so it only fires when ${big.length>1?'they have':'it has'} just closed.`}
+function syncTf(){const was=tfSec(),t=actIds().filter(i=>szTouched[i]).map(szSec);
+  if(t.length){const m=Math.min(...t);  // the alert's candle size = the smallest candle you described, whether that is smaller OR bigger than the box was
+    if(m!==was){const o=[...$('tf').options].find(o=>tfOf(o.value)===m);if(o){ALL.forEach(i=>{if(szTouched[i])return});$('tf').value=o.value;multFill();if(typeof splitUI==='function')try{splitUI()}catch(e){}tfNote(was);return}}}
+  tfNote(0)}
+function multVal(i){const s=szSec(i),b=tfSec();if(s===b)return 1;
+  if(s<b||s%b){const g=(x,y)=>y?g(y,x%y):x;let d=b;actIds().forEach(k=>{d=g(d,szSec(k))});
+    throw new Error(`${cName(i)} is ${szTxt(s)}, which is not a whole multiple of the alert's candle size (${szTxt(b)}). Set the alert's candle size to ${szTxt(d)} (or change one of the candle sizes).`)}
+  return s/b}
+ALL.forEach(i=>{$('cmult'+i).addEventListener('change',()=>{szTouched[i]=1;syncTf()});$('cmulto'+i).addEventListener('input',()=>{szTouched[i]=1;syncTf()})});
+$('tf').addEventListener('change',()=>{multFill();syncTf();sumUpdate()});multFill();
+$('cnum').addEventListener('change',()=>syncTf());$('pat').addEventListener('change',()=>tfNote(0));
+function showSteps(){const n=+$('cnum').value;[0,1,2,3,4].forEach(i=>{$('step'+i).style.display=i<n?'':'none';
+  $('step'+i).querySelector('.stitle').textContent=n===1?'The candle':`Candle ${i+1}`+(i===n-1?' (the last one: the alert fires when it closes)':i===0?' (the first, oldest)':'')})}
+function showInnerTitles(){for(let i=0;i<5;i++){$('step'+(5+i)).querySelector('.stitle').textContent=cName(5+i);$('step'+(10+i)).querySelector('.stitle').textContent=cName(10+i)}}
+showInnerTitles();$('cnum').onchange=showSteps;showSteps();
+const QSIZE={small:{body_x_max:0.7},big:{body_x_min:1.5},huge:{body_x_min:2.5}};
+function stepRule(i){const v=id=>$(id).value===''?null:+$(id).value;
+  const r={color:$('ccolor'+i).value,prev_color:$('cprev'+i).value,trend:$('ctrend'+i).value,trend_n:v('ctn'+i)||5,
+    shape:$('cshape'+i).value,break:$('cbrk'+i).value,break_n:v('cbn'+i)||5,ma:$('cma'+i).value,ma_n:v('cman'+i)||10};
+  MET.forEach(([k])=>['min','max'].forEach(s=>{const x=v(`m_${k}_${s}${i}`);if(x!==null)r[`${k}_${s}`]=x}));
+  FLAGL.forEach(([k])=>r[k]=$(k+i).checked);
+  const q=QSIZE[$('csize'+i).value];if(q)Object.entries(q).forEach(([k,x])=>{const c=r[k];r[k]=c===undefined?x:(k.endsWith('_min')?Math.max(c,x):Math.min(c,x))}); // easy size pick AND the exact numbers must both hold: keep the stricter limit
+  const m=$('cmove'+i).value;if(m)r[m]=true;if(multVal(i)>1)r.mult=multVal(i);return r}
+function stepTxt(i){const p=[],t=id=>{const e=$(id+i);return e.value?e.selectedOptions[0].text:''},c=$('ccolor'+i).value;
+  const szs=[...Array(+$('cnum').value).keys()].map(szSec),sz=i<5&&(new Set(szs).size>1||$('cinf'+i).checked||$('cinl'+i).checked)?szTxt(szs[i])+' ':'';
+  p.push(c==='green'?'a GREEN '+sz+'candle':c==='red'?'a RED '+sz+'candle':'a '+sz+'candle');
+  [t('cshape'),t('csize')&&'body '+t('csize'),t('cmove')&&t('cmove'),t('ctrend')&&t('ctrend')+' (last '+($('ctn'+i).value||5)+' candles)'].forEach(x=>{if(x)p.push(x)});
+  if($('cprev'+i).value)p.push('previous candle '+$('cprev'+i).value);if($('cbrk'+i).value)p.push('closes '+($('cbrk'+i).value==='high'?'above the highest high':'below the lowest low')+' of the last '+($('cbn'+i).value||5)+' candles');
+  if($('cma'+i).value)p.push('closes '+$('cma'+i).value+' its '+($('cman'+i).value||10)+'-candle average');
+  MET.forEach(([k,n])=>{const lo=$(`m_${k}_min${i}`).value,hi=$(`m_${k}_max${i}`).value;if(lo!==''||hi!=='')p.push(n.split(' (')[0].toLowerCase()+(lo!==''?' at least '+lo:'')+(hi!==''?(lo!==''?' and':'')+' at most '+hi:''))});
+  FLAGL.forEach(([k,n])=>{if($(k+i).checked)p.push(n)});
+  if(i<5){[['cinf',5,'FIRST'],['cinl',10,'LAST']].forEach(([cb,o,nm])=>{if($(cb+i).checked){const t=stepTxt(o+i);p.push(`its ${nm} ${szTxt(szSec(o+i))} candle inside is (${t.txt})`)}})}
+  return {txt:p.join(', '),any:p.length>1||c!==''}}
+var pvT=null,pvSeq=0;
+var pvPrev=null,pvRaf=0;
+function szShort(sec){return sec>60&&sec<3600&&sec%60!==0?Math.floor(sec/60)+'m'+sec%60+'s':sec%86400===0?sec/86400+'d':sec%3600===0?sec/3600+'h':sec%60===0?sec/60+'m':sec+'s'}
+function flagLn(q){const t={};document.querySelectorAll('#cmove0 option').forEach(o=>{if(o.value)t[o.value]=o.textContent});return (q.flags||[]).filter(k=>t[k]).map(k=>`<div>${t[k]}: <b>yes, drawn that way</b></div>`).join('')}
+function pvGeom(items,n,W,H,lab){const T=12,B=24,hi=Math.max(...items.map(x=>x.h)),lo=Math.min(...items.map(x=>x.l)),sc=(H-T-B)/Math.max(hi-lo,1e-9),y=v=>T+(hi-v)*sc;
+  const RW=n===1?118:0,slot=Math.min(34,(W-20-RW)/items.length),x0=(W-RW-slot*items.length)/2,bw=slot*0.55;let g='';
+  items.forEach((c,k)=>{const bwk=c.in?bw*0.75:bw*(c.mult&&!c.g?Math.min(1.5,1+0.2*Math.log2(c.mult)):1),cx=x0+slot*k+slot/2,up=c.c>=c.o,col=c.g?'#9ca3af':(up?'var(--ok)':'var(--bad)'),top=y(Math.max(c.o,c.c)),bh=Math.max(Math.abs(c.c-c.o)*sc,1.5);
+    g+=`<g opacity="${c.dim?0.3:(c.a==null?1:c.a)}"><line x1="${cx}" x2="${cx}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}" stroke-width="1.6"/><rect x="${cx-bwk/2}" y="${top}" width="${bwk}" height="${bh}" rx="1" fill="${col}"${c.g?' opacity=".55"':''}/></g>`;
+    if(c.dim&&!c.g)g+=`<text x="${cx}" y="${Math.max(9,y(c.h)-3)}" text-anchor="middle" font-size="8" fill="currentColor" opacity=".55">any</text>`;
+    if(!c.g&&n>1)g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="${c.in||items.some(z=>z.mult)?9:12}" font-weight="700" fill="currentColor">${c.in?(c.role==='first'?'1st':c.role==='last'?'last':'·'):items.some(z=>z.mult)?szShort(tfSec()*(c.mult||1)):c.i+1}</text>`;
+    if(!c.g){const pk=new Set((c.pins||[]).map(p=>p.key)),bd=Math.abs(c.c-c.o),fb=Math.max(bd,(c.h-c.l)*0.001),uw=c.h-Math.max(c.o,c.c),lw=Math.min(c.o,c.c)-c.l,ghost=Math.max(bd*0.45,2/sc),
+        bodySet=['body_pct','body_x','range_x','move_pct','body_prev_x','range_prev_x'].some(k=>pk.has(k));
+      const none=(w,k)=>!pk.has(k)&&!pk.has(k+'_pct')&&w<0.02*fb; // a wick you did not ask for is NOT drawn as a wick: only a faint dashed 'any length' hint
+      if(none(uw,'wup')&&lab)g+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${top-ghost*sc}" stroke="${col}" stroke-width="1.4" stroke-dasharray="2 2" opacity=".35"/>`;
+      if(none(lw,'wlo')&&lab)g+=`<line x1="${cx}" x2="${cx}" y1="${top+bh}" y2="${top+bh+ghost*sc}" stroke="${col}" stroke-width="1.4" stroke-dasharray="2 2" opacity=".35"/>`;
+      if(n===1){const xr=cx+bw/2+6,t=(yy,txt,dim)=>`<line x1="${cx+bw/2}" x2="${xr-2}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-width=".6" opacity=".5"/><text x="${xr}" y="${yy+3}" font-size="9" fill="currentColor"${dim?' opacity=".6"':''}>${txt}</text>`,
+          R=Math.max(c.h-c.l,1e-12),wl=(w,k,nm)=>none(w,k)?'':(pk.has(k)||pk.has(k+'_pct')?`${nm} ${f2(100*w/R)}%`:`${nm}: left over`);
+        g+=t(top+bh/2,bodySet||pk.has('body_x')?(pk.has('body_pct')?`body ${f2(100*bd/R)}%`:'body: you set its size'):'body: any size',!bodySet&&!pk.has('body_pct')&&0);
+        const U=wl(uw,'wup','top wick'),Lw=wl(lw,'wlo','bottom wick');
+        g+=U?t(y(c.h)+Math.min(uw*sc,6)/2+1,U):t(top-3,'top wick: not set',1);
+        g+=Lw?t(y(c.l)-Math.min(lw*sc,6)/2-1,Lw):t(top+bh+10,'bottom wick: not set',1)}}});
+  const grp={};items.forEach((c,k)=>{if(c.in){const cx=x0+slot*k+slot/2;(grp[c.of]=grp[c.of]||[]).push(cx)}});
+  Object.entries(grp).forEach(([of,xs])=>{const a=Math.min(...xs)-bw*0.5,b=Math.max(...xs)+bw*0.5;g+=`<path d="M${a} ${H-18} v4 H${b} v-4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" opacity=".5"/><text x="${(a+b)/2}" y="${H-1}" text-anchor="middle" font-size="8" fill="currentColor" opacity=".7">inside ${+of+1}</text>`});
+  return g}
+function pvDraw(d,n,notes){const W=320,H=window.innerWidth<960?122:190,items=[...d.context.map(x=>({...x,g:1}))];d.candles.forEach((x,i)=>{const hasP=q=>(q.pins||[]).length>0||(q.flags||[]).length>0;items.push({...x,i,dim:!hasP(x)&&!(x.inner||[]).some(hasP)});(x.inner||[]).forEach(z=>items.push({...z,in:1,of:i,dim:!hasP(z)}))});
+  const nn=d.candles.some(c=>c.inner)?Math.max(n,2):n;
+  const f2v=v=>(Math.round(v*100)/100).toString();window.f2=window.f2||f2v;
+  let g=pvGeom(items,nn,W,H,true);
+  const cap=(n===1?'One example of a candle that fits your settings.':`One example of ${n} candles in a row (numbered) that fits your settings.`)+' Grey candles are the recent market for comparison.'+(items.some(z=>z.dim)?' Faint candles marked "any" are ones you did not describe: any shape fits there.':'')+(d.candles.some(c=>c.inner)?' The lower time frame candles inside are drawn end to end under a dashed bracket: the big candle opens where the first one opens and closes where the last one closes.':'')+' Every number you typed is drawn exactly (a minimum or maximum is drawn at or near that limit, a range somewhere inside it). Anything you left blank is not invented: no wick is drawn for it (a faint dashed hint means any length is fine), and the body is just a normal one. "Left over" means you did not set that wick, but the other numbers you typed leave room for only that much. Body and wicks are all % of the same candle height, so they add up to 100%.';
+  const nm=k=>{const m=MET.find(z=>z[0]===k);return m?m[1]:k},f2=v=>(Math.round(v*100)/100).toString(),SH={body_pct:'Candle type',wlo:'Candle type (bottom wick)',wup:'Candle type (top wick)'};
+  const ask=p=>p.exact?`exactly ${f2(p.lo)}`:(p.lo!=null&&p.hi!=null)?`between ${f2(p.lo)} and ${f2(p.hi)}`:p.lo!=null?`at least ${f2(p.lo)}`:`at most ${f2(p.hi)}`;
+  const linesOf=pins=>pins.map(p=>p.key==='color'?(p.implied?`<div>Colour: <b>${p.got}</b>, because the next candle's settings need the last candle to be ${p.want} (you did not set this)</div>`:`<div>Colour: you asked <b>${p.want}</b> → drawn <b>${p.got}</b></div>`):
+      `<div>${p.src==='shape'?SH[p.key]||nm(p.key):nm(p.key)}: you asked ${ask(p)} → drawn <b>${f2(p.val)}</b>${p.hit||!p.exact?'':' (your other boxes make this impossible to hit exactly)'}</div>`).join('');
+  const rd=d.candles.map((c,i)=>{const bd=Math.abs(c.c-c.o),r=c.h-c.l,fb=Math.max(bd,r*0.001),pins=c.pins||[],pk=new Set(pins.map(p=>p.key));
+    const lines=linesOf(pins);
+    const up=c.h-Math.max(c.o,c.c),lw2=Math.min(c.o,c.c)-c.l,own=k=>pk.has(k)||pk.has(k+'_pct'),sz=['body_pct','body_x','range_x','move_pct','body_prev_x','range_prev_x'].some(k=>pk.has(k));
+    const free=[sz?null:'body: any size',own('wup')?null:(up<0.02*fb?'top wick: not set':'top wick: left over from your other numbers'),own('wlo')?null:(lw2<0.02*fb?'bottom wick: not set':'bottom wick: left over from your other numbers')].filter(Boolean);
+    return `<div style="margin-top:4px">${n>1?`<b>Candle ${i+1}:</b> `:''}${c.c>c.o?'green':'red'} candle${lines?'':' (colour not set)'}</div>${lines}${flagLn(c)}${free.length?`<div style="opacity:.65">Not set by you (any value is fine): ${free.join(' · ')}</div>`:''}${(c.inner||[]).filter(x=>x.pins.length).map(x=>{const pk2=new Set(x.pins.map(p=>p.key)),own2=k=>pk2.has(k)||pk2.has(k+'_pct'),bd2=Math.abs(x.c-x.o),fb2=Math.max(bd2,(x.h-x.l)*0.001),up2=x.h-Math.max(x.o,x.c),lw3=Math.min(x.o,x.c)-x.l,top=x.c<x.o?'opening':'closing',bot=x.c<x.o?'closing':'opening',
+    nofree=[own2('wup')||own2('wopen')&&x.c<x.o||own2('wclose')&&x.c>x.o?null:(up2<0.02*fb2?`${top} (top) wick: not set`:`${top} (top) wick: left over`),own2('wlo')||own2('wopen')&&x.c>x.o||own2('wclose')&&x.c<x.o?null:(lw3<0.02*fb2?`${bot} (bottom) wick: not set`:`${bot} (bottom) wick: left over`)].filter(Boolean);
+    return `<div style="margin-top:4px"><b>↳ ${x.role==='first'?'First':'Last'} ${szShort(tfSec()*x.mult)} candle inside candle ${i+1}:</b> ${x.c>x.o?'green':'red'}${x.pins.some(p=>p.key==='color')?'':' (colour not set)'}</div>${linesOf(x.pins)}${flagLn(x)}${nofree.length?`<div style="opacity:.65">Not set by you: ${nofree.join(' · ')}</div>`:''}`}).join('')}`}).join('');
+  $('cprev').innerHTML=`<b>What it looks like</b> <span class="live">(grey = recent candles)</span><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Example candle for your settings">${g}</svg><div class="live pvread">${rd}</div><small class="pvcap live">${cap}${notes.length?'<br>Not drawn: '+notes.join(', ')+'.':''}</small>`
+  const svg=$('cprev').querySelector('svg'),prev=pvPrev;pvPrev=d.candles.map(c=>({o:c.o,h:c.h,l:c.l,c:c.c}));cancelAnimationFrame(pvRaf);
+  if(prev&&svg&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now(),D=320;
+    const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      const it=items.map(c=>{if(c.g||c.in)return c;const q=prev[c.i]||{o:c.o,h:c.o,l:c.o,c:c.o};return {...c,o:q.o+(c.o-q.o)*e,h:q.h+(c.h-q.h)*e,l:q.l+(c.l-q.l)*e,c:q.c+(c.c-q.c)*e,a:prev[c.i]?1:e}});
+      svg.innerHTML=pvGeom(it,nn,W,H,k===1);if(k<1)pvRaf=requestAnimationFrame(step)};pvRaf=requestAnimationFrame(step)}}
+function pvUpdate(){clearTimeout(pvT);if($('cust').style.display==='none')return;
+  pvT=setTimeout(async()=>{const seq=++pvSeq,n=+$('cnum').value;
+    if(sumNone){$('cprev').innerHTML='<b>What it looks like</b><div class="live">Pick something in the form (or tap a quick start) and the candle appears here.</div>';return}
+    try{const d=await api('/api/preview',{method:'POST',body:JSON.stringify({rule:rule()})});if(seq!==pvSeq)return;
+      const notes=[...(d.skipped||[]).map(x=>x==='volume'?'volume':x==='inner'?'the lower time frame candles inside (they are still required by the alert)':'hours, days and minute rhythm')];
+      for(let i=0;i<n;i++){if($('cbrk'+i).value||$('cma'+i).value){notes.push('breakout and average lines');break}}
+      if(d.ok){const anyCol=[...Array(n).keys()].some(i=>!$('ccolor'+i).value);pvDraw(d,n,notes);if(anyCol)$('cprev').querySelector('.pvcap').insertAdjacentHTML('afterbegin','Colour is on "any", so the other colour fits too. ')}
+      else $('cprev').innerHTML=`<b>What it looks like</b><div class="live" style="border-color:var(--bad)"><b>These settings can't all be true on one candle, so this alert would never fire.</b> They contradict each other, for example "body at least 80%" together with "top wick at least 2 times the body". Loosen or clear one of the boxes.</div>`}
+    catch(e){if(seq===pvSeq)$('cprev').innerHTML=`<b>What it looks like</b><div class="live" style="border-color:var(--bad)">Fix this to see the candle: ${String(e.message).replace(/</g,'&lt;')}</div>`}},300)}
+var sumNone=true;
+function sumUpdate(){const n=+$('cnum').value,s=[...Array(n).keys()].map(stepTxt);
+  const hf=$('chf').value,ht=$('cht').value,days=document.querySelectorAll('.cday:checked').length,w=$('cwin').value;
+  const times=[hf!==''||ht!==''?`between hour ${hf||0} and ${ht||23} (UTC)`:'',days?`only on ${days} chosen day${days>1?'s':''}`:'',w?`first candle of each ${w} minutes`:''].filter(Boolean);
+  const any=s.some(x=>x.any)||times.length;
+  $('csum').innerHTML=any?'<b>The alert fires when</b> '+(n===1?'the candle that just closed is ':'these candles close in a row: ')+(n===1?s[0].txt:s.map((x,i)=>`(${i+1}) ${x.txt}`).join(' then '))+'.'+(times.length?' Only '+times.join(', ')+'.':''):'<b>Nothing picked yet:</b> the alert would fire on EVERY candle that closes. Pick something above, or tap a quick start.';sumNone=!any;pvUpdate()}
+function ctnShow(i){$('ctnw'+i).style.display=$('ctrend'+i).value?'':'none'}
+function custReset(){$('cnum').value='1';$('cust').querySelectorAll('select').forEach(e=>{if(e.id!=='cnum')e.value=/^cmult/.test(e.id)?e.value:''});szTouched.fill(0);multFill();
+  $('cust').querySelectorAll('input[type=number]').forEach(e=>{e.value=/^ctn|^cbn/.test(e.id)?'5':/^cman/.test(e.id)?'10':''});
+  $('cust').querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=false);$('cname').value='';ALL.forEach(ctnShow);innerShow()}
+const PRESETS=[['Green after a drop',1,[{ccolor:'green',ctrend:'down'}]],['Red after a rise',1,[{ccolor:'red',ctrend:'up'}]],['Big green candle',1,[{ccolor:'green',csize:'big'}]],['Big red candle',1,[{ccolor:'red',csize:'big'}]],
+  ['Breakout up',1,[{ccolor:'green',cmove:'breaks_prev_high',csize:'big'}]],['Breakout down',1,[{ccolor:'red',cmove:'breaks_prev_low',csize:'big'}]],['Hammer after a drop',1,[{cshape:'hammer_shape',ctrend:'down'}]],
+  ['2 greens in a row',2,[{ccolor:'green'},{ccolor:'green'}]],['3 reds in a row',3,[{ccolor:'red'},{ccolor:'red'},{ccolor:'red'}]]];
+$('presets').innerHTML=PRESETS.map((p,k)=>`<button type="button" class="sec" data-p="${k}">${p[0]}</button>`).join('')+'<button type="button" class="sec" data-p="-1">Clear</button>';
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;custReset();const p=PRESETS[+b.dataset.p];
+  if(p){$('cnum').value=p[1];showSteps();p[2].forEach((o,i)=>Object.entries(o).forEach(([k,x])=>$(k+i).value=x));$('cname').value=p[0]}
+  showSteps();ALL.forEach(ctnShow);innerShow();sumUpdate()};
+ALL.forEach(i=>$('ctrend'+i).addEventListener('change',()=>ctnShow(i)));
+$('pat').addEventListener('change',()=>setTimeout(sumUpdate,0));$('kind').addEventListener('change',()=>setTimeout(sumUpdate,0));
+$('cust').addEventListener('input',sumUpdate);$('cust').addEventListener('change',sumUpdate);sumUpdate();
+function rule(){const v=i=>$(i).value===''?null:+$(i).value;
+  return {name:$('cname').value,window_min:v('cwin'),hour_from:v('chf'),hour_to:v('cht'),
+    days:[...document.querySelectorAll('.cday:checked')].map(x=>+x.value),
+    steps:[...Array(+$('cnum').value).keys()].map(i=>{const r=stepRule(i);if($('cinf'+i).checked)r.inner_first=stepRule(5+i);if($('cinl'+i).checked)r.inner_last=stepRule(10+i);return r})}}
+function tfLabel(x){try{const r=JSON.parse(x.rule||'{}'),st=r.steps||[r],b=tfOf(x.timeframe);if(x.pattern==='custom'&&st.some(z=>(z.mult||1)>1||z.inner_first||z.inner_last)){const sz=z=>szShort(b*(z.mult||1));return st.map(z=>sz(z)+(z.inner_first||z.inner_last?' (with '+[z.inner_first&&'first '+sz(z.inner_first),z.inner_last&&'last '+sz(z.inner_last)].filter(Boolean).join(' and ')+' inside)':'')).join(' then ')+' candles, checked on '+x.timeframe+' candles'}}catch(e){}return x.timeframe+' candle'}
+function pn(x){let n='',k=1;try{const r=JSON.parse(x.rule||'{}');n=r.name;k=(r.steps||[1]).length}catch(e){}return x.pattern==='custom'?(n||(k>1?k+'-candle pattern':'custom candle'))+(n&&k>1?` (${k} candles)`:''):x.pattern.replace(/_/g,' ')}
+function repUI(){$('repbox').style.display=$('rep').checked&&$('kind').value!=='candle'?'':'none'}
+$('rep').onchange=repUI;$('kind').addEventListener('change',repUI);repUI();
+function splitUI(){const on=$('split').checked&&!$('split').disabled;$('splitopt').style.display=on?'':'none';$('tf').style.display=on?'none':'';$('splitbox').style.display=on?'':'none';}
+$('split').onchange=splitUI;splitUI();
+$('pat').onchange=()=>{const v=$('pat').value,w=v.startsWith('first');$('cust').style.display=v==='custom'?'':'none';if(w){$('tf').value=v.startsWith('first10')?'10m':'5m';$('split').checked=false}$('split').disabled=w;$('splitbox').style.opacity=w?.4:1;$('tf').disabled=w;splitUI()};
+function allfx(){if(['ALLFOREX','ALLOLYMP'].includes($('sym').value.trim().toUpperCase())&&$('kind').value!=='candle'){$('kind').value='candle';$('kind').onchange();repUI()}}
+const RP={};
+window.rp=async id=>{RP[id]='Checking the last candles...';load();try{const r=await api(`/api/alerts/${id}/replay`);
+  const z=t=>new Date(t*1000).toISOString().slice(5,16).replace('T',' ');
+  RP[id]=r.error?r.error:`${r.candles} closed ${r.size} candles read (${z(r.first)} to ${z(r.last)} UTC). Judged the last ${r.judged}: ${r.matches} would have fired.`+(r.matches?'\n'+r.results.filter(x=>x.match).map(x=>`  ${z(x.t)} UTC  ${x.text}`).join('\n'):(r.judged?'\nNo match in this stretch: the rule is just strict for these candles. Nothing is broken.':'\nNeeds at least 21 candles to judge a pattern; the feed returned fewer.'))}catch(e){RP[id]='Failed: '+e.message}load()};
+var ALERTS={};
+async function load(){
+  try{const a=await api('/api/alerts');ALERTS={};a.forEach(x=>ALERTS[x.id]=x);
+  $('list').innerHTML=a.length?a.map(x=>`<div class="a ${x.active?'':'off'}"><div><b>${x.symbol}</b> ${x.name?`<span class="live">“${String(x.name).replace(/</g,'&lt;')}”</span> `:''}${
+    x.kind==='candle'?(x.span?`${x.span} span, 3 x ${x.timeframe} candles (signal, confirmation, entry)${x.split===1?', signal in the first third':''}: ${pn(x)}`:`${tfLabel(x)}: ${pn(x)}`):x.kind==='move'?`moves ${x.target}% in ${x.window_min}m`:(x.kind==='above'?'≥ ':'≤ ')+x.target}
+    <small>${x.kind==='candle'?'':'now '+(x.price??'…')}${x.repeat?(x.kind!=='candle'?(x.repeat_min==null?' · repeating (every 15 min)':x.repeat_min?` · repeating (every ${x.repeat_min} min)`:' · repeating (every check)'):' · repeating'):''}${x.autotrade?(x.autotrade==2?' · AUTO-TRADE (demo, waits for confirmation)':' · AUTO-TRADE (demo)'):''}${x.active?'':' · done/paused'}${x.note?' · '+x.note:''}</small>${x.kind==='candle'&&x.active&&x.diag?`<br><small>Last check: ${x.diag}</small>`:''}${RP[x.id]?`<pre class="live" style="white-space:pre-wrap;margin:6px 0 0">${esc(RP[x.id])}</pre>`:''}</div>
+    <div class="acts">${x.kind==='candle'&&x.symbol!=='ALLFOREX'&&x.symbol!=='ALLOLYMP'?`<button class="sec" onclick="rp(${x.id})">Replay</button>`:''}<button class="sec" onclick="ed(${x.id})">Edit</button><button class="sec" onclick="cp(${x.id})">Copy</button><button class="sec" onclick="tg(${x.id})">${x.active?'Pause':'Resume'}</button>
+    <button class="sec" onclick="rm(${x.id})">✕</button></div></div>`).join(''):'<p class="live">No alerts yet.</p>';
+  const s=await api('/api/status');otkStatus(s.olymp_token);
+  $('stat').textContent=s.error?('Problem: '+s.error):(s.ntfy_topic_set?'':'NTFY_TOPIC is not set on the server. ')+`Watching ${s.pairs_loaded} pairs. Forex source: ${s.forex_source}.`;
+  }catch(e){}}
+var editId=null;
+function fillRule(r){custReset();const steps=r.steps&&r.steps.length?r.steps:[r];$('cnum').value=String(steps.length);showSteps();
+  function fillStep(i,st){const set=(id,v)=>{if(v!==undefined&&v!==null&&$(id))$(id).value=v};
+    szTouched[i]=1;szOpt(i,tfSec()*(st.mult||1));$('cmult'+i).value=String(tfSec()*(st.mult||1));set('ccolor'+i,st.color);set('cprev'+i,st.prev_color);set('ctrend'+i,st.trend);set('ctn'+i,st.trend_n);set('cshape'+i,st.shape);set('cbrk'+i,st.break);set('cbn'+i,st.break_n);set('cma'+i,st.ma);set('cman'+i,st.ma_n);
+    let expert=!!(st.prev_color||st.break||st.ma);
+    MET.forEach(([k])=>['min','max'].forEach(sd=>{const x=st[`${k}_${sd}`];if(x!==undefined&&x!==null){$(`m_${k}_${sd}${i}`).value=x;expert=true}}));
+    FLAGL.forEach(([k])=>{if(st[k]){$(k+i).checked=true;expert=true}});
+    const d=$('step'+i)&&$('step'+i).querySelector('details.more');if(d&&expert)d.open=true}
+  steps.forEach((st,i)=>{fillStep(i,st);if(st.inner_first){$('cinf'+i).checked=true;fillStep(5+i,st.inner_first)}if(st.inner_last){$('cinl'+i).checked=true;fillStep(10+i,st.inner_last)}});
+  $('cname').value=r.name||'';if(r.window_min!=null)$('cwin').value=r.window_min;if(r.hour_from!=null)$('chf').value=r.hour_from;if(r.hour_to!=null)$('cht').value=r.hour_to;
+  document.querySelectorAll('.cday').forEach(e=>e.checked=(r.days||[]).includes(+e.value));
+  if(r.window_min!=null||r.hour_from!=null||r.hour_to!=null||(r.days||[]).length){const t=$('cust').querySelector('details:not(.more)');if(t)t.open=true}
+  ALL.forEach(ctnShow);innerShow();tfNote(0);sumUpdate()}
+function editUI(){const on=editId!==null;$('add').textContent=on?'Save changes':'Add alert';$('canceledit').style.display=on?'':'none';$('editnote').style.display=on?'':'none'}
+function fillForm(x){
+  $('sym').value=x.symbol;$('kind').value=x.kind;$('kind').dispatchEvent(new Event('change'));
+  $('target').value=x.kind==='candle'?'':x.target;$('win').value=x.window_min;$('note').value=x.note||'';$('aname').value=x.name||'';
+  $('rep').checked=!!x.repeat;$('repmin').value=x.repeat&&x.repeat_min?x.repeat_min:'';repUI();
+  $('auto').checked=!!x.autotrade;$('autoc').checked=x.autotrade==2;
+  if(x.kind==='candle'){$('pat').value=x.pattern;$('pat').dispatchEvent(new Event('change'));
+    if(x.span){$('split').checked=true;$('span').value=x.span;$('spos').value=String(x.split)}else{$('split').checked=false;$('tf').value=x.timeframe}
+    splitUI();if(x.pattern==='custom'){try{fillRule(typeof x.rule==='string'?JSON.parse(x.rule||'{}'):(x.rule||{}))}catch(e){custReset()}}}
+  $('sym').dispatchEvent(new Event('input'))}
+window.ed=id=>{const x=ALERTS[id];if(!x)return;editId=id;fillForm(x);editUI();say('Editing the alert below. Change what you want, then press "Save changes".','good');
+  $('add').scrollIntoView({behavior:'smooth',block:'center'});$('sym').scrollIntoView({behavior:'smooth',block:'start'})};
+// ---- copy / paste / invert ----
+const CODE_PRE='ALERT1:';
+function b64e(o){return CODE_PRE+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=(t||'').trim();if(!t.startsWith(CODE_PRE))throw new Error('That is not a copied alert. It should start with ALERT1:');
+  try{let b=t.slice(CODE_PRE.length).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const o=JSON.parse(decodeURIComponent(escape(atob(b))));if(!o||!o.symbol||!o.kind)throw 0;return o}catch(e){throw new Error('That copied alert is damaged or cut short. Copy it again.')}}
+function alertPayload(x){return {symbol:x.symbol,kind:x.kind,target:x.target,pattern:x.pattern,timeframe:x.timeframe,span:x.span||null,split:x.split||0,window_min:x.window_min,note:x.note||'',name:x.name||'',repeat:!!x.repeat,repeat_min:x.repeat_min||null,rule:typeof x.rule==='string'?JSON.parse(x.rule||'{}'):(x.rule||{})}}
+async function toClipboard(code,what){try{await navigator.clipboard.writeText(code);say(what+' copied. Paste it into the box under "Copy, paste or invert a description" in a new form.','good')}
+  catch(e){$('cpbox').open=true;$('pastecode').value=code;$('pastecode').select();say(what+': your browser would not copy by itself, so the code is in the box below. Select it and copy it.','good')}}
+window.cp=id=>{const x=ALERTS[id];if(x)toClipboard(b64e(alertPayload(x)),'Alert')};
+async function invertObj(o){if(o.kind!=='candle')throw new Error('Invert works on candle alerts (a price alert has no shape to flip).');
+  const r=await api('/api/invert',{method:'POST',body:JSON.stringify({pattern:o.pattern,rule:o.rule||{}})});return {...o,pattern:r.pattern,rule:r.rule}}
+async function loadCode(inv){try{let o=b64d($('pastecode').value);if(inv)o=await invertObj(o);editId=null;o.autotrade=0;fillForm(o);editUI();
+  say((inv?'Loaded the INVERTED description':'Loaded')+' into the form as a NEW alert. Check it, change the pair if you like, then press "Add alert".','good');$('add').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){say(e.message,'bad')}}
+$('pload').onclick=()=>loadCode(false);$('ploadinv').onclick=()=>loadCode(true);
+function formPayload(){const k=$('kind').value;return {symbol:$('sym').value||'BTCUSDT',kind:k,target:+$('target').value||0,pattern:k==='candle'?$('pat').value:'',timeframe:k==='candle'&&$('split').checked?$('span').value:$('tf').value,span:k==='candle'&&$('split').checked?$('span').value:null,split:k==='candle'&&$('split').checked?+$('spos').value:0,window_min:+$('win').value||60,note:$('note').value,name:$('aname').value,repeat:$('rep').checked,repeat_min:+$('repmin').value||null,rule:k==='candle'&&$('pat').value==='custom'?rule():{}}}
+$('copyform').onclick=()=>{try{toClipboard(b64e(formPayload()),'What is in the form')}catch(e){say(e.message,'bad')}};
+$('invnow').onclick=async()=>{try{const o=formPayload();if(o.kind!=='candle'||!o.pattern)throw new Error('Choose a candle signal first, then press Invert.');
+  const n=await invertObj(o);fillForm({...n,autotrade:$('auto').checked?1:0});say('Inverted: the form now describes the opposite candle. Press Invert again to go back.','good')}catch(e){say(e.message,'bad')}};
+// ---- describe in words (AI) ----
+function applyAI(r){$('kind').value='candle';$('kind').dispatchEvent(new Event('change'));$('pat').value='custom';$('pat').dispatchEvent(new Event('change'));
+  editId=null;editUI();if(r.timeframe){$('split').checked=false;splitUI();$('tf').value=r.timeframe}fillRule(r.rule||{});
+  const n=(r.notes||[]).filter(Boolean);$('aimsg').innerHTML='Done: the boxes above are filled in. Check the drawing, then press "Add alert".'+(n.length?'<br><b>What the AI assumed:</b> '+n.map(x=>String(x).replace(/</g,'&lt;')).join(' · '):'');
+  $('cust').scrollIntoView({behavior:'smooth',block:'start'})}
+$('aigo').onclick=async()=>{const t=$('aiwords').value.trim();if(!t){$('aimsg').textContent='Write what the candles look like first.';return}
+  $('aimsg').textContent='Working on it...';try{applyAI(await api('/api/describe',{method:'POST',body:JSON.stringify({text:t})}))}catch(e){$('aimsg').textContent=e.message}};
+$('aicopy').onclick=async()=>{try{const r=await api('/api/describe/prompt',{method:'POST',body:JSON.stringify({text:$('aiwords').value})});
+  try{await navigator.clipboard.writeText(r.prompt);$('aimsg').textContent='Copied. Paste it into any AI chat, then paste the answer in the box below.'}catch(e){$('aianswer').value=r.prompt;$('aianswer').select();$('aimsg').textContent='Your browser would not copy by itself, so the message is in the box below. Select it, copy it, paste it into an AI chat, then paste the answer here instead.'}}catch(e){$('aimsg').textContent=e.message}};
+$('aiload').onclick=async()=>{try{applyAI(await api('/api/describe/import',{method:'POST',body:JSON.stringify({text:$('aianswer').value})}))}catch(e){$('aimsg').textContent=e.message}};
+// ---- live chart: a candle size and its half ----
+var lvTimer=null;
+function lvSvg(d,W,H,t0,t1,lo,hi,title){const x=t=>40+(t-t0)/(t1-t0)*(W-50),y=v=>H-18-(v-lo)/(hi-lo||1)*(H-34);let g='';
+  g+=`<text x="4" y="12" font-size="11" fill="currentColor" opacity=".7">${title}</text>`;
+  const cs=d.candles.concat(d.forming?[d.forming]:[]);
+  cs.forEach((c,i)=>{const fm=d.forming&&i===cs.length-1,up=c[4]>=c[1],col=up?'#16a34a':'#dc2626',w=Math.max(3,(W-50)/((t1-t0)/d.sec)*0.62),cx=x(c[0]+d.sec/2);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${y(c[2])}" y2="${y(c[3])}" stroke="${col}" stroke-width="1.6"/><rect x="${cx-w/2}" y="${Math.min(y(c[1]),y(c[4]))}" width="${w}" height="${Math.max(1.5,Math.abs(y(c[1])-y(c[4])))}" fill="${fm?'none':col}" stroke="${col}" stroke-width="1.4"${fm?' stroke-dasharray="3 2"':''}/>`});
+  for(let t=Math.ceil(t0/d.sec)*d.sec;t<=t1;t+=d.sec)g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${H-18}" y2="${H-14}" stroke="currentColor" opacity=".35"/>`;
+  return g}
+function lvDraw(r){const W=Math.min(980,document.getElementById('lvchart').clientWidth||600),H=190,big=r.big,half=r.half;
+  const all=big.candles.concat(big.forming?[big.forming]:[]),t1=(big.forming?big.forming[0]+big.sec:big.candles[big.candles.length-1][0]+big.sec),t0=t1-big.sec*Math.min(10,Math.max(6,all.length));
+  const inR=d=>d.candles.concat(d.forming?[d.forming]:[]).filter(c=>c[0]+d.sec>t0);
+  const vals=[...inR(big),...inR(half)].flatMap(c=>[c[2],c[3]]),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*0.06||1e-6;
+  const one=(d,t)=>`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-bottom:6px;color:inherit">${lvSvg({...d,candles:d.candles.filter(c=>c[0]+d.sec>t0)},W,H,t0,t1,lo-pad,hi+pad,t)}</svg>`;
+  const lab=s=>s==='150s'?'2 min 30 sec':s==='450s'?'7 min 30 sec':s;
+  $('lvchart').innerHTML=one(big,lab(big.tf)+' candles')+one(half,lab(half.tf)+' candles (half)')}
+async function lvLoad(){const s=$('lvsym').value.trim();if(!s)return;try{const r=await api('/api/chart?symbol='+encodeURIComponent(s)+'&big='+$('lvbig').value);lvDraw(r);$('lvmsg').textContent='Updated '+new Date().toLocaleTimeString()}catch(e){$('lvmsg').textContent=e.message}}
+$('lvgo').onclick=()=>{lvLoad();clearInterval(lvTimer);lvTimer=setInterval(()=>{if(!$('livebox').open||document.hidden){return}lvLoad()},4000)};
+$('livebox').addEventListener('toggle',()=>{if(!$('livebox').open){clearInterval(lvTimer);lvTimer=null}});
+async function lvSuggest(){try{const r=await api('/api/olymp-pairs');$('lvlist').innerHTML=(r.pairs||[]).map(n=>'<option value="'+n+'">').join('')}catch(e){}}
+lvSuggest();$('lvsym').onfocus=lvSuggest;  // the whole list is there before you type, so matches show from the first letter
+$('lvbig').onchange=()=>{if($('lvsym').value.trim())lvLoad()};
+$('canceledit').onclick=()=>{editId=null;editUI();custReset();$('note').value='';$('aname').value='';$('target').value='';say('Editing cancelled. Nothing was changed.','good')};
+window.tg=async id=>{await api(`/api/alerts/${id}/toggle`,{method:'POST'});load()};
+window.rm=async id=>{if(confirm('Delete this alert?')){await api(`/api/alerts/${id}`,{method:'DELETE'});load()}};
+$('add').onclick=async()=>{
+  allfx();
+  if($('sym').value.replace(/[^A-Za-z]/g,'').length<6){say('Pick a market pair first: tap the pair box and choose one from the list, or type it, like BTCUSDT','bad');return}
+  if($('kind').value==='candle'&&(!$('pat').value||!$('tf').value)){say('Choose a candle signal and a candle size','bad');return}
+  if($('kind').value!=='candle'&&!(+$('target').value>0)){say('Enter a price (or a % move) above 0','bad');return}
+  try{await api(editId!==null?`/api/alerts/${editId}`:'/api/alerts',{method:editId!==null?'PUT':'POST',body:JSON.stringify({symbol:$('sym').value,kind:$('kind').value,
+    target:+$('target').value||0,pattern:$('pat').value,timeframe:$('kind').value==='candle'&&$('split').checked?$('span').value:$('tf').value,split:$('kind').value==='candle'&&$('split').checked?+$('spos').value:0,window_min:+$('win').value||60,repeat:$('rep').checked,repeat_min:$('rep').checked&&$('kind').value!=='candle'&&$('repmin').value!==''?+$('repmin').value:undefined,autotrade:$('auto').checked?($('autoc').checked?2:1):0,note:$('note').value,name:$('aname').value,rule:$('pat').value==='custom'?rule():undefined})});
+    say(editId!==null?'Changes saved. The alert is on and starts fresh.':'Alert added','good');if(editId!==null){editId=null;editUI()}$('target').value='';$('note').value='';$('aname').value='';load()}catch(e){say(e.message,'bad')}};
+$('test').onclick=async()=>{try{await api('/api/test',{method:'POST'});$('stat').textContent='Test sent, check your phone.'}catch(e){$('stat').textContent='Test failed: '+e.message}};
+$('cmp').onclick=async()=>{const o=$('cmpout');o.textContent='Loading...';try{const r=await api('/api/compare?hours=24');
+  if(r.enabled&&!r.pairs.length){o.textContent='Nothing to compare: your Olymp list has no real forex pairs. OTC assets exist only on Olymp Trade, so there is no second feed to check them against.';return}
+  if(!r.enabled){o.textContent='Turn on both OANDA_TOKEN and OLYMP_ACCESS_TOKEN first.';return}
+  if(!r.symbols.length){o.textContent='Nothing saved yet. It starts with the next 5-minute candle; check back in a few hours (forex is closed at weekends).';return}
+  let t=r.symbols.map(s=>`${s.symbol}: ${s.compared} candles compared, ${s.missing} with no matching Olymp candle. Average gap in pips: open ${s.avg_diff_pips.open}, high ${s.avg_diff_pips.high}, low ${s.avg_diff_pips.low}, close ${s.avg_diff_pips.close}. Colour differed ${s.color_mismatch} times.`).join('\n\n');
+  t+='\n\n'+(r.signals.length?'Signals (same candle, two feeds):\n'+r.signals.map(d=>`${d.signal}: both ${d.both}, OANDA only ${d.oanda_only}, Olymp only ${d.olymp_only}, agree ${d.agree_pct}%`).join('\n'):'None of your signals fired in this period, so there is nothing to compare yet.');
+  o.textContent=t}catch(e){o.textContent='Failed: '+e.message}};
+let otkSince=0;
+function otkShow(on){$('otkmodal').style.display=on?'flex':'none';if(on)$('otkin2').focus()}
+function otkDismiss(){try{localStorage.setItem('otkDismissed',String(otkSince))}catch(e){}otkShow(false)}
+function otkStatus(t){
+  if(!t)return;otkSince=t.since||0;const el=$('otkstat');
+  if(!t.set){el.textContent='No token saved, so Olymp Trade is off.';el.className='live'}
+  else if(t.expired){el.textContent='Expired since '+new Date(t.since*1000).toLocaleString()+'. Olymp alerts are paused until you save a new token.';el.className='live bad'}
+  else{el.textContent=t.last_ok?'Working (last used '+new Date(t.last_ok*1000).toLocaleTimeString()+').':'Saved. It has not been used yet.';el.className='live'}
+  let seen='';try{seen=localStorage.getItem('otkDismissed')||''}catch(e){}
+  // pop up once per expiry: after you cancel it, it stays quiet until the NEXT expiry (the box above still shows the state)
+  if(t.expired&&seen!==String(t.since)&&$('otkmodal').style.display!=='flex')otkShow(true)}
+async function otkSave(inp,msg,btn){const m=$(msg);if(!$(inp).value.trim()){m.textContent='Paste the token first';return}
+  m.textContent='Checking with Olymp Trade...';$(btn).disabled=true;
+  try{const r=await api('/api/olymp-token',{method:'POST',body:JSON.stringify({token:$(inp).value})});
+    $(inp).value='';m.textContent=r.note||'Saved. Olymp alerts are running again.';otkShow(false);$('otkmsg').textContent=r.note||'Saved.';load()}
+  catch(e){m.textContent=e.message}finally{$(btn).disabled=false}}
+$('otksave').onclick=()=>otkSave('otkin','otkmsg','otksave');
+$('otksave2').onclick=()=>otkSave('otkin2','otkmsg2','otksave2');
+$('otkno').onclick=otkDismiss;
+$('otkmodal').onclick=e=>{if(e.target.id==='otkmodal')otkDismiss()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('otkmodal').style.display==='flex')otkDismiss()});
+async function otcLoad(){try{const r=await api('/api/olymp-pairs');
+  $('otclist').innerHTML=r.enabled?(r.pairs.length?r.pairs.map(p=>`<div class="a"><div><b>${p}</b></div><div class="acts"><button class="sec" onclick="otcRm('${p}')">✕</button></div></div>`).join(''):'<p class="live">No OTC pairs yet.</p>'):'<p class="live">Set OLYMP_ACCESS_TOKEN on the server to use Olymp Trade.</p>'}catch(e){}}
+window.otcRm=async p=>{await api('/api/olymp-pairs/'+encodeURIComponent(p),{method:'DELETE'});otcLoad()};
+$('otcfill').onclick=()=>{const C=['EUR','GBP','AUD','NZD','USD','CAD','CHF','JPY'],P=['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','EURGBP','EURJPY','EURCHF','EURAUD','EURCAD','EURNZD','GBPJPY','GBPCHF','GBPAUD','GBPCAD','GBPNZD','AUDJPY','AUDCHF','AUDCAD','AUDNZD','CADJPY','CADCHF','CHFJPY','NZDJPY','NZDCAD','NZDCHF'];
+  $('otcname').value=P.map(x=>x+'_OTC').join(', ');$('otcmsg').textContent='28 names filled in. Press Add: each one is checked with Olymp Trade, and any it does not know is left in the box with the reason, so you can fix its spelling.'};
+$('otcadd').onclick=async()=>{const m=$('otcmsg'),names=[...new Set($('otcname').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];
+  if(!names.length){m.textContent='Type at least one asset name.';return}
+  const ok=[],bad=[];$('otcadd').disabled=true;
+  for(let i=0;i<names.length;i++){m.textContent=`Checking ${names[i]} with Olymp Trade... (${i+1} of ${names.length})`;
+    try{const r=await api('/api/olymp-pairs',{method:'POST',body:JSON.stringify({name:names[i]})});ok.push(r&&r.added&&r.added!==names[i].toUpperCase().replace(/ /g,'_')?`${names[i]} (as ${r.added})`:names[i])}catch(e){bad.push(`${names[i]}: ${e.message}`)}
+    if(bad.length&&/OLYMP_ACCESS_TOKEN/.test(bad[bad.length-1]))break}
+  $('otcadd').disabled=false;otcLoad();lvSuggest();
+  m.textContent=(ok.length?`Added ${ok.length}: ${ok.join(', ')}. `:'')+(bad.length?`Not added (${bad.length}): ${bad.join(' | ')}`:'');
+  $('otcname').value=bad.length?bad.map(x=>x.split(':')[0]).join(', '):''};
+otcLoad();
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tm=t=>new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+let pH=168,pF='all',lastJ=[],pSig='ALL SIGNALS',pExp=0,pShow=15;
+function rate(w,l,be){const n=w+l;if(!n)return '<span class="mute">-</span>';const r=100*w/n,c=n<50?'mute':r/100>be?'good':'bad';return `<b class="${c}">${r.toFixed(0)}%</b>`}
+function tag(o){const c={win:'good',loss:'bad',mixed:'mute',pending:'mute','no result':'mute'}[o]||'mute';return `<span class="tag ${c}">${o==='pending'?'WAITING':o.toUpperCase()}</span>`}
+function chart(x){
+  const c=x.ctx;if(!c||!(c.setup||[]).length)return '';
+  const S=c.setup,C=c.conf?[c.conf]:[],A=x.after||[],all=[...S,...C,...A];
+  let hi=Math.max(...all.map(k=>k[2]),x.entry_price),lo=Math.min(...all.map(k=>k[3]),x.entry_price);
+  if(hi===lo){hi+=1e-4;lo-=1e-4}
+  const W=330,H=100,T=6,B=6,G=18,n=all.length,sw=(W-G)/n,y=p=>T+(hi-p)/(hi-lo)*(H-T-B),ne=S.length+C.length;
+  const sx=i=>i*sw+(i>=ne?G:0),mid=i=>sx(i)+sw/2;
+  let g='';
+  all.forEach((k,i)=>{const up=k[4]>=k[1],col=up?'var(--ok)':'var(--bad)',w=sw*.6,x0=sx(i)+sw*.2,cx=x0+w/2,y1=y(Math.max(k[1],k[4])),h=Math.max(1.5,Math.abs(y(k[1])-y(k[4])));
+    g+=`<line x1="${cx}" x2="${cx}" y1="${y(k[2])}" y2="${y(k[3])}" style="stroke:${col}" stroke-width="1.5"/><rect x="${x0}" y="${y1}" width="${w}" height="${h}" rx="1" style="fill:${col}"/>`});
+  const si=S.length-1;
+  g+=`<rect x="${sx(si)+1}" y="1" width="${sw-2}" height="${H-2}" rx="3" fill="none" style="stroke:var(--fg)" stroke-dasharray="2 2" opacity=".5"/>`;
+  g+=`<line x1="${sx(ne)-G/2}" x2="${sx(ne)-G/2}" y1="0" y2="${H}" style="stroke:var(--line)" stroke-width="1.5"/>`;
+  g+=`<line x1="${sx(ne)-G/2}" x2="${W}" y1="${y(x.entry_price)}" y2="${y(x.entry_price)}" style="stroke:var(--fg)" stroke-dasharray="4 3" opacity=".7"/>`;
+  const L=(xx,t,r=0)=>`<text x="${xx}" y="${H+11}" text-anchor="middle">${t}</text>`;
+  let lab='';
+  if(S.length>1)lab+=L((sx(0)+sx(si-1)+sw)/2,c.k>1?'pattern':'before');
+  lab+=L(mid(si),'signal');
+  if(C.length)lab+=L(mid(S.length),'confirm');
+  if(A.length)lab+=L((sx(ne)+sx(n-1)+sw)/2,'after entry &rarr; (1 min each)');
+  let ex='';
+  Object.entries(x.expiries).forEach(([m,e])=>{const i=ne+(+m)-1;if(i>=n)return;const col=e.result==='win'?'var(--ok)':e.result==='loss'?'var(--bad)':'var(--mute)';
+    ex+=`<text x="${mid(i)}" y="${H+24}" text-anchor="middle" style="fill:${col};font-weight:700">${m}m ${e.result==='win'?'&#10003;':e.result==='loss'?'&#10007;':'='}</text>`});
+  return `<svg class="sv" viewBox="0 0 ${W} ${H+28}" width="100%" role="img" aria-label="candles of the setup, the entry and what followed">${g}${lab}${ex}</svg>`}
+function renderTrades(){
+  const f=pF,list=lastJ.filter(x=>f==='all'||(f==='win'&&x.overall==='win')||(f==='fail'&&(x.overall==='loss'||x.overall==='mixed'))||(f==='real'&&x.real));
+  document.querySelectorAll('.pf').forEach(b=>b.classList.toggle('on',b.dataset.f===pF));
+  $('ptr').innerHTML=list.length?list.slice(0,pShow).map(x=>`<div class="tr"><div>${tag(x.overall)} <b>${esc(x.symbol.replace('OLYMP:',''))}</b> ${esc(x.signal.replace(/_/g,' '))} &rarr; called <b>${esc(x.direction)}</b>
+    <div class="mute">${tm(x.entry_time)}, entry ${+(+x.entry_price).toFixed(5)}</div>${x.real?`<div style="margin-top:4px"><span class="tag" style="color:var(--fg)">TRADED (demo)</span> stake ${x.real.amount}: ${x.real.settled&&x.real.result?`<b class="${x.real.result==='win'?'good':x.real.result==='loss'?'bad':'mute'}">${x.real.result.toUpperCase()}</b> (${x.real.pips>0?'+':''}${x.real.pips} pips, estimated)`:'<span class="mute">waiting for its result</span>'}</div>`:''}</div>${chart(x)||'<div class="mute">(no chart: this trade was saved before charts existed)</div>'}
+    <div>${Object.entries(x.expiries).map(([m,e])=>{const p=x.direction==='down'?-e.pips:e.pips;return `${m}m <b class="${e.result==='win'?'good':e.result==='loss'?'bad':'mute'}">${e.result}</b> (${p>0?'+':''}${p} pips)`}).join(' &middot; ')}</div>
+    <div class="mute">${esc(x.instead)}</div></div>`).join('')+(list.length>pShow?`<button class="sec" id="pmore" style="width:100%;padding:10px;margin-top:8px">Show 15 more (${list.length-pShow} not shown)</button>`:''):'<span class="mute">Nothing in this group yet.</span>';
+  if($('pmore'))$('pmore').onclick=()=>{pShow+=15;renderTrades()}}
+function hourChart(an){
+  const W=330,H=70,bw=W/24,be=an.breakeven;let g='';
+  an.by_hour.forEach(x=>{const n=x.wins+x.losses;if(!n)return;const r=x.wins/n,h=Math.max(2,r*H),col=n<10?'var(--mute)':r>be?'var(--ok)':'var(--bad)';
+    g+=`<rect x="${x.hour*bw+1.5}" y="${H-h}" width="${bw-3}" height="${h}" rx="1.5" style="fill:${col}" ${n<10?'opacity=".45"':''}><title>${String(x.hour).padStart(2,'0')}:00 UTC: ${x.wins} won, ${x.losses} lost (${Math.round(r*100)}%)</title></rect>`});
+  g+=`<line x1="0" x2="${W}" y1="${H-be*H}" y2="${H-be*H}" style="stroke:var(--fg)" stroke-dasharray="3 3" opacity=".6"/><text x="${W}" y="${H-be*H-2}" text-anchor="end">break-even</text>`;
+  for(let h=0;h<24;h+=3)g+=`<text x="${h*bw+bw/2}" y="${H+11}" text-anchor="middle">${h}</text>`;
+  return `<svg class="sv" viewBox="0 0 ${W} ${H+14}" width="100%" role="img" aria-label="win rate by hour of the day, UTC">${g}</svg>`}
+async function pLoad(){const el=$('pres');
+  if(document.activeElement&&document.activeElement.classList.contains('psel'))return; // do not close a dropdown the user is using
+  document.querySelectorAll('.pw').forEach(b=>b.classList.toggle('on',+b.dataset.h===pH));
+  try{const [st,jr,an,rl]=await Promise.all([api('/api/paper?hours='+pH),api('/api/paper/journal?hours='+pH),
+    api(`/api/paper/analysis?hours=${pH}&exp=${pExp}&signal=${encodeURIComponent(pSig)}`),api('/api/trader/real?hours='+pH)]);
+  if(!st.total){el.innerHTML='<span class="mute">No pretend trades yet. One is saved each time a candle alert fires on an Olymp Trade asset.</span>';return}
+  pSig=an.signal;pExp=an.exp;
+  const be=st.breakeven,all=st.rows.filter(x=>x.signal==='ALL SIGNALS'),sig=st.rows.filter(x=>x.signal!=='ALL SIGNALS');
+  let h=`<label class="chk" style="margin:0 0 8px"><input type="checkbox" id="pnot" ${an.notify_on?'checked':''}> Notify my phone when results come in (one quiet message per batch)</label>`;
+  h+=`<div class="mute" style="font-size:12px">${st.total} trades, ${st.open} still waiting. Win rate needed to break even: ${(be*100).toFixed(1)}%. Green = above that, red = below, grey = fewer than 50 trades, too early to judge.</div>`;
+  h+='<b>Overall</b><table class="t"><tr><th>Expiry</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Net</th></tr>'+all.map(x=>`<tr><td>${x.expiry} min</td><td>${x.wins}</td><td>${x.losses}</td><td>${rate(x.wins,x.losses,be)}</td><td>${x.net}</td></tr>`).join('')+'</table>';
+  h+='<b>Real demo trades vs pretend</b><div class="mute" style="font-size:12px;margin:4px 0">';
+  if(!rl.sent)h+='No demo trade has been sent yet (tick Auto-trade on an alert and switch it on in the Auto-trade card).</div>';
+  else{const gap=(rl.win_rate!=null&&rl.pretend_rate!=null)?rl.win_rate-rl.pretend_rate:null;
+    h+=`${rl.sent} sent, ${rl.open} waiting for their result. Results are an estimate from 1-minute candles; your Olymp demo history is the truth.</div>
+    <div>Real: <b>${rl.wins}</b> won, <b>${rl.losses}</b> lost, ${rl.draws} draw${rl.win_rate!=null?`, win rate <b>${rl.win_rate}%</b>`:''}.<br>Pretend (${rl.pretend_expiry} min, same period): ${rl.pretend_rate!=null?`<b>${rl.pretend_rate}%</b> over ${rl.pretend_n} trades`:'no data'}.${gap!=null?`<br>Gap: <b class="${gap<-5?'bad':'mute'}">${gap>0?'+':''}${gap.toFixed(0)} points</b>${(rl.wins+rl.losses<20)?' (few real trades, so this means little yet)':gap<-5?' (real is doing worse than pretend: entering a few seconds late and the broker price cost you)':''}.`:''}</div>
+    <table class="t">`+rl.trades.slice(0,12).map(x=>`<tr><td>${tm(x.at)}</td><td><b>${esc(x.asset)}</b> ${esc(x.signal.replace(/_/g,' '))} &rarr; ${esc(x.direction)}</td><td>${x.result?`<b class="${x.result==='win'?'good':x.result==='loss'?'bad':'mute'}">${x.result}</b> (${x.pips>0?'+':''}${x.pips})`:'<span class="mute">waiting</span>'}</td></tr>`).join('')+'</table>'}
+  if(sig.length)h+='<b>By signal (best first)</b><table class="t"><tr><th>Signal</th><th>Exp.</th><th>W / L</th><th>Win rate</th><th>Net</th></tr>'+sig.sort((a,b)=>(b.net-a.net)).map(x=>`<tr><td>${esc(x.signal.replace(/_/g,' '))}</td><td>${x.expiry}m</td><td>${x.wins} / ${x.losses}</td><td>${rate(x.wins,x.losses,be)}</td><td>${x.net}</td></tr>`).join('')+'</table>';
+  h+='<b>Luck check: first half vs second half</b><div class="mute" style="font-size:12px;margin:4px 0">A setup you can believe wins in BOTH halves of the period. One that only won early on may have been luck.</div><table class="t"><tr><th>Signal</th><th>Exp.</th><th>1st / 2nd half</th><th></th></tr>'+an.luck.map(x=>`<tr><td>${esc(x.signal.replace(/_/g,' '))}<br><span class="mute">${x.n} trades</span></td><td>${x.expiry}m</td><td>${x.first??'-'}% / ${x.second??'-'}%</td><td class="${x.ok?'good':'mute'}">${esc(x.verdict)}</td></tr>`).join('')+'</table>';
+  if(jr.by_pair.length)h+='<b>By pair</b><table class="t"><tr><th>Pair</th><th>Exp.</th><th>W / L</th><th>Win rate</th></tr>'+jr.by_pair.map(x=>`<tr><td>${esc(x.pair)}</td><td>${x.expiry}m</td><td>${x.wins} / ${x.losses}</td><td>${rate(x.wins,x.losses,be)}</td></tr>`).join('')+'</table>';
+  h+=`<b>Time of day (UTC)</b><div class="row" style="margin:6px 0"><select class="psel" id="psig">${an.signals.map(z=>`<option ${z===an.signal?'selected':''}>${esc(z)}</option>`).join('')}</select><select class="psel" id="pexp">${an.expiries.map(z=>`<option value="${z}" ${z===an.exp?'selected':''}>${z} min expiry</option>`).join('')}</select></div>${hourChart(an)}<div class="mute" style="font-size:12px">Bar height = win rate in that hour. Grey bars have fewer than 10 trades. Hover (or press) a bar for the numbers.</div>`;
+  h+='<b>Every setup, drawn</b><div class="mute" style="font-size:12px">Left of the solid line: the candles before entry (the dashed box is the signal candle, then the confirmation candle if the trade waited for one). Right of it: 1-minute candles after entry, with the result at each expiry. The dashed horizontal line is the entry price.</div>';
+  h+='<div class="row" style="margin:8px 0"><button class="sec pf" data-f="all">All</button><button class="sec pf" data-f="win">Wins</button><button class="sec pf" data-f="fail">Losses / mixed</button><button class="sec pf" data-f="real">Traded by the bot</button></div><div id="ptr"></div>';
+  el.innerHTML=h;lastJ=jr.trades;
+  $('pnot').onchange=async e=>{try{await api('/api/paper/notify',{method:'POST',body:JSON.stringify({on:e.target.checked})})}catch(x){e.target.checked=!e.target.checked}};
+  $('psig').onchange=e=>{pSig=e.target.value;e.target.blur();pLoad()};$('pexp').onchange=e=>{pExp=+e.target.value;e.target.blur();pLoad()};
+  document.querySelectorAll('.pf').forEach(b=>b.onclick=()=>{pF=b.dataset.f;pShow=15;renderTrades()});renderTrades()}catch(e){el.textContent='Failed: '+e.message}}
+document.querySelectorAll('.pw').forEach(b=>b.onclick=()=>{pH=+b.dataset.h;pLoad()});
+pLoad();setInterval(pLoad,30000);
+let tmr;
+async function suggest(){
+  const q=$('sym').value;
+  try{const r=await api('/api/pairs?q='+encodeURIComponent(q));
+  $('sug').innerHTML=r.map(p=>`<div data-s="${p.symbol}"><span><b>${p.symbol}</b> <small>${p.type}</small></span><span>${p.price??''}</span></div>`).join('');
+  $('sug').style.display=r.length?'block':'none';
+  $('sug').querySelectorAll('div').forEach(d=>d.onclick=()=>{$('sym').value=d.dataset.s;$('sug').style.display='none';allfx();
+    const p=r.find(x=>x.symbol===d.dataset.s);$('live').textContent=p&&p.price?('Current price: '+p.price):'';
+    if(p&&p.price&&!$('target').value)$('target').value=p.price})}catch(e){}}
+$('sym').onfocus=suggest;
+$('sym').oninput=()=>{allfx();clearTimeout(tmr);tmr=setTimeout(suggest,250)};
+
+function atbox(){const s=$('sym').value.toUpperCase();$('atbox').style.display=($('kind').value==='candle'&&(s.startsWith('OLYMP:')||s==='ALLOLYMP'))?'':'none';if($('atbox').style.display==='none')$('auto').checked=false;const was=$('atbox2').style.display==='';$('atbox2').style.display=$('auto').checked?'':'none';if(!$('auto').checked)$('autoc').checked=false;else if(!was&&$('split').checked)$('autoc').checked=true}
+$('auto').addEventListener('change',atbox);
+$('kind').addEventListener('change',atbox);$('sym').addEventListener('input',atbox);$('sug').addEventListener('click',()=>setTimeout(atbox,50));
+let atOn=false,atFilled=false;
+let balDirty=false;$('at_balance').oninput=()=>{balDirty=true};
+function stakeUI(){const p=$('at_stake_mode').value==='1';document.querySelectorAll('.pctf').forEach(e=>e.style.display=p?'':'none');$('at_amount').disabled=p}
+$('at_stake_mode').onchange=stakeUI;
+$('atsave').onclick=async()=>{const b={};for(const k of ['account_id','amount','duration','max_hour','max_day','max_late','margin','max_streak','max_day_losses','stake_mode','stake_pct','balance','stake_min','stake_max'])b[k]=$('at_'+k).value;
+  if(!balDirty)delete b.balance; // untouched: the server keeps the balance it has been tracking
+  try{await api('/api/trader/config',{method:'POST',body:JSON.stringify(b)});$('atout').textContent='Saved.';balDirty=false;atFilled=false;atLoad()}catch(e){$('atout').textContent=e.message}};
+async function atLoad(){try{const r=await api('/api/trader');atOn=r.on;
+  $('atsw').textContent=r.on?'Auto-trade is ON (tap to turn OFF)':'Auto-trade is OFF (tap to turn ON)';
+  if(!atFilled){atFilled=true;for(const k in r.config)if(r.config[k]||['margin','max_streak','max_day_losses','stake_mode','balance','stake_min','stake_max'].includes(k))$('at_'+k).value=r.config[k]}
+  if(document.activeElement!==$('at_balance')&&!balDirty)$('at_balance').value=r.config.balance||'';  // the app tracks it, so never show a stale one
+  stakeUI();$('stakenow').textContent=r.config.stake_mode?`Next stake: ${r.stake_now} (${r.config.stake_pct}% of a balance of ${r.config.balance}${r.config.stake_min?', min '+r.config.stake_min:''}${r.config.stake_max?', max '+r.config.stake_max:''}).`:`Stake per trade: ${r.stake_now} (fixed).`;
+  let t=`Olymp connection: ${r.olymp_ready?'ready':'not ready'}.\n`;
+  if(r.missing.length)t+='Fill in and save: '+r.missing.join(', ')+'\n';
+  if(r.pending&&r.pending.length)t+='\nWaiting for / judged confirmation candles:\n'+r.pending.map(x=>`${new Date(x.ts*1000).toLocaleString()}  ${x.asset} signal ${x.sig_dir}: ${x.status}`).join('\n')+'\n';
+  t+=r.trades.length?'\nRecent:\n'+r.trades.map(x=>`${new Date(x.ts*1000).toLocaleString()}  ${x.asset} ${x.direction||'-'}: ${x.status}${x.result?` => ${x.result.toUpperCase()} (${x.pips>0?'+':''}${x.pips} pips, estimated)`:x.settled?' => result unknown':''}${x.reply?'\n   reply: '+x.reply:''}`).join('\n'):'\nNo trades yet.';
+  if(r.messages.length)t+='\n\nLast messages from Olymp Trade (send me these if a trade is not confirmed):\n'+r.messages.map(m=>`e=${m.e}: ${m.msg}`).join('\n');
+  $('atout').textContent=t}catch(e){$('atout').textContent='Failed: '+e.message}}
+$('atsw').onclick=async()=>{try{await api('/api/trader/switch',{method:'POST',body:JSON.stringify({on:!atOn})})}catch(e){$('atout').textContent=e.message;return}atLoad()};
+$('atrf').onclick=atLoad;atLoad();setInterval(atLoad,30000);
+let adOn=true;
+async function adLoad(){try{const r=await api('/api/adapt');adOn=r.on;$('adsw').textContent=r.on?'Adaptive direction: ON (tap to turn off)':'Adaptive direction: OFF (tap to turn on)';
+  $('adout').textContent=r.cases.map(c=>`${c.case}: default ${c.default}, now ${c.mode==='flipped'?'FLIPPED (trading the other way)':'default'}. Default direction won ${c.wins} of ${c.n} recent decided trades${c.n?` (${c.rate}%, 95% range ${c.low}-${c.high}%)`:''}.${c.n<r.min?` Needs ${r.min} before it can change.`:''}`).join('\n')+`\n\nLooks at the last ${r.window} trades per case. Few trades means it can be fooled by luck, so watch it.`;
+  const w=await api('/api/adapt/case1');$('adout').textContent+=`\n\nCase 1, same ${w.trades} trades scored three ways (break-even is about 54%):\n`+(w.trades?w.options.map(o=>`${o.name}: ${o.wins} won, ${o.losses} lost${o.rate!=null?` = ${o.rate}% (95% range ${o.low}-${o.high}%)`:''}`).join('\n'):'no settled case 1 trades with a saved chart yet.')}catch(e){$('adout').textContent='Failed: '+e.message}}
+$('adsw').onclick=async()=>{try{await api('/api/adapt/switch',{method:'POST',body:JSON.stringify({on:!adOn})})}catch(e){$('adout').textContent=e.message;return}adLoad()};
+$('adf').onclick=async()=>{const o=$('adfout');o.textContent='Looking...';try{const w=await api('/api/adapt/drivers?family='+encodeURIComponent($('adfam').value));
+  if(w.trades<30){o.textContent=`Only ${w.trades} finished trades with a saved chart in this group. Too few to find anything real (aim for 100+, ideally several hundred). Keep trading, then try again.`;return}
+  let t=`${w.trades} trades (${w.deep} with the deep 40-candle history). Price CONTINUED the way the signal pointed ${w.continue_rate}% of the time overall. ${w.tested} groups tested, so every range is widened to allow for that. Trust only groups marked HELD.\n`;
+  t+=w.findings.map(f=>`\n${f.held?'HELD  ':f.lean?'maybe ':'      '}${f.feature}: ${f.bucket}\n   continued ${f.rate}% (${f.up} of ${f.n}, widened range ${f.low}-${f.high}%); 1st half ${f.first}% / 2nd half ${f.second}%${f.lean?` -> ${f.lean}`:''}`).join('');
+  o.textContent=t+'\n\nHELD = the widened range excludes 50% AND both halves of your history lean the same way. It is a lead to test on new trades, not a rule.'}catch(e){o.textContent='Failed: '+e.message}};
+adLoad();setInterval(adLoad,30000);
+
+function pbText(r){
+  let t=`${r.market==='fx'?'Forex pairs. ':`Mode: ${r.mode}. `}Strictness: ${r.level}. ${r.decided_trades} finished confirmed trades${r.used!=null?` (${r.used} used in the last learning pass)`:''}. Break-even is ${r.breakeven}%${r.market==='fx'?' (a small allowance for the spread)':r.payout?` (from your recent real payout, about ${r.payout}%)`:''}.\n`;
+  if(r.market==='fx')t+=`${r.fx_enabled?'Forex pattern check is ON.':'Forex pattern check is OFF.'} ${r.fx_trades} pretend forex trades saved${r.fx_open?`, ${r.fx_open} waiting for their result`:''}. It needs a forex candle alert (one pair or all forex pairs); nothing is ever sent to a broker.\n`;
+  if(r.asset_payouts&&r.asset_payouts.length)t+='Real payout by asset (your demo trades): '+r.asset_payouts.map(x=>`${x.asset} ${x.payout}% (needs ${x.breakeven}%)`).join(', ')+'\n';
+  if(r.note)t+='\n'+r.note+'\n';
+  if(r.feasibility)t+='\nHow fast patterns fade vs how long a test takes: '+r.feasibility.verdict+(r.feasibility.finished_rules?` (based on ${r.feasibility.finished_rules} rules that already faded, ${r.feasibility.alive} still alive)`:'')+'\n';
+  if(r.forward)t+='\nForward-only check (trades made AFTER each live rule was learned; it never saw them): '+(r.forward.n?`live rules together won ${r.forward.wins} of ${r.forward.n} (${r.forward.rate}%, 95% range ${r.forward.range[0]}-${r.forward.range[1]}%) vs break-even ${r.forward.breakeven}%. `+(r.forward.beats?'The whole range is above break-even.':'Not proven yet: the range still includes break-even.'):'no trades since the live rules were learned yet.')+'\n'+r.forward.rules.map(x=>`  ${x.text}: ${x.wins} of ${x.n} since learned`).join('\n')+'\n';
+  if(r.by_size&&r.by_size.length)t+='\nOne playbook for every timeframe. How it is doing on each:\n'+r.by_size.map(x=>`  ${x.span} (3 x ${x.size}): ${x.trades} finished trades, live rules matched ${x.matched}${x.rate==null?'':', won '+x.rate+'%'}`).join('\n')+'\n';
+  const line=x=>`\n${x.text}\n   won ${x.rate}% of ${x.n} (95% range ${x.low}-${x.high}%), newest 30%: ${x.test_rate==null?'-':x.test_rate+'%'}, latest ${x.recent_n}: ${x.recent_rate==null?'-':x.recent_rate+'%'}`;
+  t+=`\nLIVE RULES (${r.active.length}):\n`;
+  t+=r.active.length?r.active.map(x=>'+ '+line(x).trimStart()).join('\n'):'\nNone yet. A rule must pass every test, then win its probation, before it is used.';
+  if(r.probation_rules&&r.probation_rules.length)t+=`\n\nON PROBATION (${r.probation_rules.length}), never used yet:\n`+r.probation_rules.map(x=>`? ${x.text}\n   after being learned: won ${x.fwd_w||0} of ${x.fwd_n||0} (needs ${r.probation} matches, then a win rate above break-even)`).join('\n');
+  if(r.watch&&r.watch.length){t+=`\n\nCLOSEST BUT NOT ACTIVE (${r.tested} groups tested):\n`+r.watch.slice(0,5).map(x=>`\n- ${x.text}\n   ${x.rate}% of ${x.n}; not active because: ${x.why.join('; ')}`).join('')}
+  if(r.events&&r.events.length)t+='\n\nRECENT CHANGES:\n'+r.events.slice(0,6).map(e=>`${new Date(e.ts*1000).toISOString().slice(5,16).replace('T',' ')} UTC ${e.kind}: ${e.text}`).join('\n');
+  return t}
+async function pbLoad(){if(document.activeElement&&document.activeElement.classList.contains('psel'))return;
+  try{const r=await api('/api/playbook');$('pbmode').value=r.mode;$('pbsig').checked=r.signals;$('pblevel').value=r.level;$('pbspeed').value=r.speed;$('pbout').textContent=pbText(r)}catch(e){$('pbout').textContent='Failed: '+e.message}}
+$('pbmode').onchange=async e=>{e.target.blur();try{await api('/api/playbook/settings',{method:'POST',body:JSON.stringify({mode:e.target.value})})}catch(x){$('pbout').textContent=x.message}pbLoad()};
+$('pbspeed').onchange=async e=>{e.target.blur();try{await api('/api/playbook/settings',{method:'POST',body:JSON.stringify({speed:e.target.value})})}catch(x){$('pbout').textContent=x.message}pbLoad()};
+$('pblevel').onchange=async e=>{e.target.blur();try{await api('/api/playbook/settings',{method:'POST',body:JSON.stringify({level:e.target.value})})}catch(x){$('pbout').textContent=x.message}pbLoad()};
+$('pbsig').onchange=async e=>{try{await api('/api/playbook/settings',{method:'POST',body:JSON.stringify({signals:e.target.checked?1:0})})}catch(x){$('pbout').textContent=x.message}pbLoad()};
+$('pbnow').onclick=async()=>{$('pbout').textContent='Learning...';try{await api('/api/playbook/refresh',{method:'POST'})}catch(x){$('pbout').textContent=x.message;return}pbLoad()};
+$('pbreplay').onclick=async()=>{const o=$('pbrep');o.textContent='Replaying your history, one step at a time, using only the past each time...';try{o.textContent=pbReplayText(await api('/api/playbook/replay'))}catch(e){o.textContent='Failed: '+e.message}};
+pbLoad();setInterval(pbLoad,30000);
+
+function pbReplayText(w,mk){const f=x=>`${x.trades} trades, ${x.wins} won = ${x.rate==null?'-':x.rate+'%'} (95% range ${x.low}-${x.high}%), net ${x.net} stakes`;
+  return `TEST ON YOUR HISTORY (${w.trades} trades; learning started after the first ${w.start}; break-even ${w.breakeven}%)\n\nEvery trade by its case's default direction:\n  ${f(w.all_default)}\nPlaybook trades only (${w.skipped} setups skipped):\n  ${f(w.playbook)}\nThe default direction on those same trades:\n  ${f(w.default_on_same_trades)}\n\n${w.verdict}`+(w.events.length?'\n\nWhat it learned and retired:\n'+w.events.slice(-8).map(e=>`after trade ${e.at}: ${e.kind}: ${e.text}`).join('\n'):'')}
+async function fxLoad(){try{const r=await api('/api/playbook/fx');$('fxon').checked=r.fx_enabled;$('fxout').textContent=pbText(r)}catch(e){$('fxout').textContent='Failed: '+e.message}}
+$('fxon').onchange=async e=>{try{await api('/api/playbook/fx/switch',{method:'POST',body:JSON.stringify({on:e.target.checked})})}catch(x){$('fxout').textContent=x.message}fxLoad()};
+$('fxnow').onclick=async()=>{$('fxout').textContent='Learning...';try{await api('/api/playbook/fx/refresh',{method:'POST'})}catch(x){$('fxout').textContent=x.message;return}fxLoad()};
+$('fxreplay').onclick=async()=>{const o=$('fxrep');o.textContent='Replaying your forex history...';try{o.textContent=pbReplayText(await api('/api/playbook/fx/replay'))}catch(e){o.textContent='Failed: '+e.message}};
+fxLoad();setInterval(fxLoad,30000);
+load();setInterval(load,15000);
+</script></body></html>
